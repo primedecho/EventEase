@@ -11,6 +11,12 @@
         <p class="card-text mb-1"><strong>Location:</strong> @Event.Location</p>
         <p class="card-text">@Event.Description</p>
 
+        <p class="mb-3">
+            <NavLink class="btn btn-outline-primary btn-sm" href="@($"events/{Event.Id}")">
+                View details
+            </NavLink>
+        </p>
+
         <hr />
 
         <p class="small text-muted mb-3">

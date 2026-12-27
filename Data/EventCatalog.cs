@@ -4,10 +4,12 @@ namespace EventEase.Data;
 
 /// <summary>
 /// In-memory sample events used while EventEase has no database.
+/// The same list is shared so listing, details, and registration pages
+/// can look up an event by ID during the current browser session.
 /// </summary>
 public static class EventCatalog
 {
-    public static List<Event> GetEvents() =>
+    private static readonly List<Event> Events =
     [
         new Event
         {
@@ -58,4 +60,9 @@ public static class EventCatalog
             Description = "Casual after-work social for colleagues, friends, and invited guests."
         }
     ];
+
+    public static List<Event> GetEvents() => Events;
+
+    public static Event? GetEventById(int id) =>
+        Events.FirstOrDefault(eventItem => eventItem.Id == id);
 }

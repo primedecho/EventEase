@@ -1,0 +1,52 @@
+@page "/events/{Id:int}"
+@inject NavigationManager Navigation
+
+<PageTitle>@(selectedEvent?.Name ?? "Event not found")</PageTitle>
+
+@if (selectedEvent is null)
+{
+    <h1>Event not found</h1>
+    <p>No event exists with ID @Id.</p>
+    <NavLink class="btn btn-outline-primary" href="events">Back to events</NavLink>
+}
+else
+{
+    <p class="mb-2">
+        <NavLink href="events">Back to events</NavLink>
+    </p>
+
+    <h1>@selectedEvent.Name</h1>
+
+    <dl class="row">
+        <dt class="col-sm-3">Event ID</dt>
+        <dd class="col-sm-9">@selectedEvent.Id</dd>
+
+        <dt class="col-sm-3">Date</dt>
+        <dd class="col-sm-9">@selectedEvent.Date.ToString("MMMM d, yyyy")</dd>
+
+        <dt class="col-sm-3">Location</dt>
+        <dd class="col-sm-9">@selectedEvent.Location</dd>
+
+        <dt class="col-sm-3">Description</dt>
+        <dd class="col-sm-9">@selectedEvent.Description</dd>
+    </dl>
+
+    <button class="btn btn-primary" @onclick="GoToRegistration">Register for this event</button>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Event? selectedEvent;
+
+    protected override void OnParametersSet()
+    {
+        selectedEvent = EventCatalog.GetEventById(Id);
+    }
+
+    private void GoToRegistration()
+    {
+        Navigation.NavigateTo($"events/{Id}/register");
+    }
+}

@@ -1,0 +1,50 @@
+@page "/events/{Id:int}/register"
+
+<PageTitle>Event registration</PageTitle>
+
+@if (selectedEvent is null)
+{
+    <h1>Event not found</h1>
+    <p>Registration is unavailable because no event exists with ID @Id.</p>
+    <NavLink class="btn btn-outline-primary" href="events">Back to events</NavLink>
+}
+else
+{
+    <p class="mb-2">
+        <NavLink href="@($"events/{selectedEvent.Id}")">Back to event details</NavLink>
+        <span class="mx-2">|</span>
+        <NavLink href="events">Back to events</NavLink>
+    </p>
+
+    <h1>Event registration</h1>
+
+    <div class="alert alert-secondary" role="status">
+        Registration is not available yet. This placeholder identifies the selected event.
+    </div>
+
+    <dl class="row">
+        <dt class="col-sm-3">Event ID</dt>
+        <dd class="col-sm-9">@selectedEvent.Id</dd>
+
+        <dt class="col-sm-3">Event name</dt>
+        <dd class="col-sm-9">@selectedEvent.Name</dd>
+
+        <dt class="col-sm-3">Date</dt>
+        <dd class="col-sm-9">@selectedEvent.Date.ToString("MMMM d, yyyy")</dd>
+
+        <dt class="col-sm-3">Location</dt>
+        <dd class="col-sm-9">@selectedEvent.Location</dd>
+    </dl>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Event? selectedEvent;
+
+    protected override void OnParametersSet()
+    {
+        selectedEvent = EventCatalog.GetEventById(Id);
+    }
+}
