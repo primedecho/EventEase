@@ -1,6 +1,8 @@
 @page "/events/{Id:int}"
+@implements IDisposable
 @inject NavigationManager Navigation
 @inject RegistrationService RegistrationService
+@inject UserSessionService UserSessionService
 
 <PageTitle>@(selectedEvent?.Name ?? "Event not found")</PageTitle>
 
@@ -34,6 +36,13 @@ else
         <dd class="col-sm-9">@registrationCount</dd>
     </dl>
 
+    @if (UserSessionService.IsRegisteredForEvent(Id))
+    {
+        <div class="alert alert-info" role="status">
+            This session is registered for this event.
+        </div>
+    }
+
     @if (eventRegistrations.Count > 0)
     {
         <h2 class="h5">Attendees</h2>
@@ -56,7 +65,18 @@ else
     private List<Registration> eventRegistrations = [];
     private int registrationCount;
 
+    protected override void OnInitialized()
+    {
+        RegistrationService.OnChange += HandleSharedStateChanged;
+        UserSessionService.OnChange += HandleSharedStateChanged;
+    }
+
     protected override void OnParametersSet()
+    {
+        RefreshEventState();
+    }
+
+    private void RefreshEventState()
     {
         selectedEvent = Id > 0 ? EventCatalog.GetEventById(Id) : null;
         eventRegistrations = selectedEvent is null
@@ -68,5 +88,17 @@ else
     private void GoToRegistration()
     {
         Navigation.NavigateTo($"events/{Id}/register");
+    }
+
+    private void HandleSharedStateChanged()
+    {
+        RefreshEventState();
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        RegistrationService.OnChange -= HandleSharedStateChanged;
+        UserSessionService.OnChange -= HandleSharedStateChanged;
     }
 }

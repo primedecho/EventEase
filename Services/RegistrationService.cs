@@ -4,12 +4,43 @@ using EventEase.Models;
 namespace EventEase.Services;
 
 /// <summary>
-/// Stores registrations in memory for the current browser session.
+/// Stores registrations in memory and restores them from browser session storage.
 /// </summary>
 public class RegistrationService
 {
+    public const string StorageKey = "eventease.registrations";
+
+    private readonly BrowserSessionStorage sessionStorage;
     private readonly List<Registration> registrations = [];
     private int nextId = 1;
+    private bool initialized;
+
+    public RegistrationService(BrowserSessionStorage sessionStorage)
+    {
+        this.sessionStorage = sessionStorage;
+    }
+
+    public event Action? OnChange;
+
+    public async Task InitializeAsync()
+    {
+        if (initialized)
+        {
+            return;
+        }
+
+        var storedRegistrations = await sessionStorage.GetAsync<List<Registration>>(StorageKey);
+        registrations.Clear();
+
+        if (storedRegistrations is not null)
+        {
+            registrations.AddRange(storedRegistrations);
+            nextId = registrations.Count == 0 ? 1 : registrations.Max(registration => registration.Id) + 1;
+        }
+
+        initialized = true;
+        NotifyStateChanged();
+    }
 
     public IReadOnlyList<Registration> GetRegistrationsForEvent(int eventId) =>
         registrations
@@ -27,8 +58,10 @@ public class RegistrationService
             && string.Equals(registration.Email, normalizedEmail, StringComparison.OrdinalIgnoreCase));
     }
 
-    public RegistrationResult Register(Registration registration)
+    public async Task<RegistrationResult> RegisterAsync(Registration registration)
     {
+        await InitializeAsync();
+
         if (EventCatalog.GetEventById(registration.EventId) is null)
         {
             return RegistrationResult.Failure("The selected event could not be found.");
@@ -52,6 +85,24 @@ public class RegistrationService
         };
 
         registrations.Add(savedRegistration);
+        await PersistAsync();
+        NotifyStateChanged();
         return RegistrationResult.Success(savedRegistration);
     }
+
+    public async Task ClearAsync()
+    {
+        registrations.Clear();
+        nextId = 1;
+        await sessionStorage.RemoveAsync(StorageKey);
+        initialized = true;
+        NotifyStateChanged();
+    }
+
+    private async Task PersistAsync()
+    {
+        await sessionStorage.SetAsync(StorageKey, registrations);
+    }
+
+    private void NotifyStateChanged() => OnChange?.Invoke();
 }

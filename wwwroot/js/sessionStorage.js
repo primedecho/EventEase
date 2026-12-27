@@ -1,0 +1,11 @@
+window.eventEaseSessionStorage = {
+    getItem: function (key) {
+        return sessionStorage.getItem(key);
+    },
+    setItem: function (key, value) {
+        sessionStorage.setItem(key, value);
+    },
+    removeItem: function (key) {
+        sessionStorage.removeItem(key);
+    }
+};

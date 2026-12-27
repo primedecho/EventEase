@@ -1,0 +1,95 @@
+@implements IDisposable
+@inject UserSessionService UserSessionService
+@inject RegistrationService RegistrationService
+
+<div class="session-panel border rounded p-3 mb-3" data-session-panel>
+    @if (!initialized)
+    {
+        <p class="mb-0 text-muted">Loading session state...</p>
+    }
+    else if (!UserSessionService.Current.HasUser)
+    {
+        <p class="mb-0">
+            No active session. Register for an event to start tracking this browser tab.
+            This is educational client-side state, not a signed-in account.
+        </p>
+    }
+    else
+    {
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+            <div>
+                <p class="mb-1">
+                    <strong>Current session:</strong>
+                    @UserSessionService.Current.DisplayName
+                    (@UserSessionService.Current.Email)
+                </p>
+                <p class="mb-0">
+                    <strong>Registered events:</strong>
+                    @registeredEventSummary
+                </p>
+            </div>
+            <button class="btn btn-outline-secondary btn-sm" type="button" @onclick="ClearSessionAsync">
+                Clear session
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    private bool initialized;
+    private string registeredEventSummary = "None";
+
+    protected override void OnInitialized()
+    {
+        UserSessionService.OnChange += HandleStateChanged;
+        RegistrationService.OnChange += HandleStateChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        await RegistrationService.InitializeAsync();
+        await UserSessionService.InitializeAsync();
+        initialized = true;
+        UpdateSummary();
+        StateHasChanged();
+    }
+
+    private async Task ClearSessionAsync()
+    {
+        await UserSessionService.ClearAsync();
+        await RegistrationService.ClearAsync();
+    }
+
+    private void HandleStateChanged()
+    {
+        UpdateSummary();
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void UpdateSummary()
+    {
+        var eventIds = UserSessionService.Current.RegisteredEventIds;
+        if (eventIds.Count == 0)
+        {
+            registeredEventSummary = "None";
+            return;
+        }
+
+        registeredEventSummary = string.Join(", ", eventIds.Select(eventId =>
+        {
+            var eventItem = EventCatalog.GetEventById(eventId);
+            return eventItem is null ? $"Event {eventId}" : $"{eventItem.Name} (ID {eventId})";
+        }));
+    }
+
+    public void Dispose()
+    {
+        UserSessionService.OnChange -= HandleStateChanged;
+        RegistrationService.OnChange -= HandleStateChanged;
+    }
+}

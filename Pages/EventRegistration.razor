@@ -1,5 +1,7 @@
 @page "/events/{Id:int}/register"
+@implements IDisposable
 @inject RegistrationService RegistrationService
+@inject UserSessionService UserSessionService
 
 <PageTitle>@(selectedEvent is null ? "Event not found" : "Event registration")</PageTitle>
 
@@ -36,6 +38,13 @@ else
         <dd class="col-sm-9">@eventRegistrations.Count</dd>
     </dl>
 
+    @if (UserSessionService.IsRegisteredForEvent(Id))
+    {
+        <div class="alert alert-info" role="status">
+            This session is already registered for @selectedEvent.Name.
+        </div>
+    }
+
     @if (!string.IsNullOrWhiteSpace(successMessage))
     {
         <div class="alert alert-success" role="status">@successMessage</div>
@@ -46,7 +55,7 @@ else
         <div class="alert alert-danger" role="alert">@errorMessage</div>
     }
 
-    <EditForm Model="registration" OnValidSubmit="HandleValidSubmit" OnInvalidSubmit="HandleInvalidSubmit">
+    <EditForm Model="registration" OnValidSubmit="HandleValidSubmitAsync" OnInvalidSubmit="HandleInvalidSubmit">
         <DataAnnotationsValidator />
 
         <div class="mb-3">
@@ -96,6 +105,12 @@ else
     private string? errorMessage;
     private int loadedEventId;
 
+    protected override void OnInitialized()
+    {
+        RegistrationService.OnChange += HandleSharedStateChanged;
+        UserSessionService.OnChange += HandleSharedStateChanged;
+    }
+
     protected override void OnParametersSet()
     {
         selectedEvent = Id > 0 ? EventCatalog.GetEventById(Id) : null;
@@ -116,19 +131,20 @@ else
         RefreshEventRegistrations();
     }
 
-    private void HandleValidSubmit()
+    private async Task HandleValidSubmitAsync()
     {
         errorMessage = null;
         successMessage = null;
         registration.EventId = Id;
 
-        var result = RegistrationService.Register(registration);
+        var result = await RegistrationService.RegisterAsync(registration);
         if (!result.Succeeded || result.Registration is null)
         {
             errorMessage = result.ErrorMessage ?? "The registration could not be saved.";
             return;
         }
 
+        await UserSessionService.RecordRegistrationAsync(result.Registration);
         RefreshEventRegistrations();
         successMessage =
             $"Registration successful. {result.Registration.AttendeeName} is registered for {selectedEvent?.Name} " +
@@ -151,7 +167,36 @@ else
     {
         registration = new Registration
         {
-            EventId = Id
+            EventId = Id,
+            AttendeeName = UserSessionService.Current.DisplayName,
+            Email = UserSessionService.Current.Email
         };
+    }
+
+    private void HandleSharedStateChanged()
+    {
+        RefreshEventRegistrations();
+
+        if (UserSessionService.Current.HasUser)
+        {
+            if (string.IsNullOrWhiteSpace(registration.AttendeeName)
+                && string.IsNullOrWhiteSpace(registration.Email))
+            {
+                ResetForm();
+            }
+        }
+        else if (selectedEvent is not null)
+        {
+            ResetForm();
+            successMessage = null;
+        }
+
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        RegistrationService.OnChange -= HandleSharedStateChanged;
+        UserSessionService.OnChange -= HandleSharedStateChanged;
     }
 }

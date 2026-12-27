@@ -2,7 +2,7 @@
 
 EventEase is a standalone Blazor WebAssembly application. It is being built as a Coursera practice project and will be developed in stages across three practice activities.
 
-The application lists fictional corporate and social events with a reusable event card. Users can edit event name, date, and location with validation, open event details from a card, and register for an event with a validated form. Attendance tracking and session management are not included yet.
+The application lists fictional corporate and social events with a reusable event card. Users can edit event name, date, and location with validation, open event details from a card, and register for an event with a validated form. A simple browser-tab session tracks the current user and registered events. Attendance tracking is not included yet.
 
 ## Features
 
@@ -17,8 +17,10 @@ The application lists fictional corporate and social events with a reusable even
 - Show a user-friendly not-found experience for missing events and invalid routes
 - Paginate large event collections
 - Register attendees with `EditForm`, DataAnnotations validation, and duplicate checks
+- Track the current session and registered events across navigation and page refresh
+- Clear the current session from the session panel
 
-Event and registration data are not saved after the browser session ends. The project does not use a database, user accounts, or extra NuGet packages.
+Event, registration, and session data stay in the current browser tab. The project does not use a database, passwords, user accounts, or extra NuGet packages. The session tracker is educational client-side state, not secure authentication.
 
 ## Routes
 
@@ -58,7 +60,7 @@ dotnet run
 
 Then open the URL shown in the terminal, typically `https://localhost:7019` or `http://localhost:5265`.
 
-Open **Events** in the navigation menu, or go to `/events`. Use **View details** on a card to open that event, then **Register for this event** to open the registration form. Enter an attendee name and a valid email address to save a registration.
+Open **Events** in the navigation menu, or go to `/events`. Use **View details** on a card to open that event, then **Register for this event** to open the registration form. After registering, the session panel shows the current user and registered events. Use **Clear session** to reset that state.
 
 ## Project structure
 
@@ -72,16 +74,21 @@ EventEase/
 ├── Components/
 │   ├── EventCard.razor          # Reusable event card with validation
 │   ├── EventCard.razor.css
-│   └── EventNotFound.razor      # Shared not-found experience
+│   ├── EventNotFound.razor      # Shared not-found experience
+│   ├── SessionPanel.razor       # Current session display and clearing
+│   └── SessionPanel.razor.css
 ├── Data/
 │   └── EventCatalog.cs          # Shared in-memory sample and synthetic events
 ├── Models/
 │   ├── Event.cs                 # Event model
 │   ├── Registration.cs          # Registration model with validation attributes
+│   ├── UserSession.cs           # Client-side session model
 │   └── NotWhiteSpaceAttribute.cs
 ├── Services/
-│   ├── RegistrationService.cs   # In-memory registration storage and duplicate checks
-│   └── RegistrationResult.cs
+│   ├── BrowserSessionStorage.cs # sessionStorage access through JS interop
+│   ├── RegistrationService.cs   # Registration storage and duplicate checks
+│   ├── RegistrationResult.cs
+│   └── UserSessionService.cs    # Shared session state
 ├── Layout/                      # Main layout and navigation
 ├── Pages/
 │   ├── Home.razor               # Home page at /
@@ -92,7 +99,9 @@ EventEase/
 │   ├── Counter.razor
 │   └── Weather.razor
 ├── Properties/
-├── wwwroot/                     # Static files and host page
+├── wwwroot/
+│   ├── js/sessionStorage.js     # Browser session storage helpers
+│   └── ...                      # Static files and host page
 └── docs/                        # Course notes and activity documentation
 ```
 
@@ -107,7 +116,7 @@ The project is built in separate stages. Each stage is committed and pushed on i
 3. **Routing** — Added event details and registration routes, route parameters, and navigation between pages.
 4. **Debugging and optimization** — Added validation, a shared not-found experience, pagination, and measured rendering improvements.
 5. **Registration** — Added the registration model, validated EditForm, in-memory registration service, and updated event displays.
-6. **Practice activities** — Remaining EventEase features will be added according to the Coursera practice activities.
+6. **State management** — Added shared session state, browser session storage, and session clearing.
 
 ## Documentation
 
@@ -115,3 +124,4 @@ The project is built in separate stages. Each stage is committed and pushed on i
 - [Routing](docs/02-Routing.md) — Blazor routing, route parameters, programmatic navigation, and invalid ID behavior
 - [Debugging and Optimization](docs/03-Debugging-and-Optimization.md) — Actual problems, fixes, performance measurements, and limitations
 - [Registration](docs/04-Registration.md) — EditForm, validation, model binding, and the registration process
+- [State Management](docs/05-State-Management.md) — Service registration, dependency injection, lifetimes, shared state, and session storage
