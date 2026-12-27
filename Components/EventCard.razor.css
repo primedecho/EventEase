@@ -1,0 +1,11 @@
+.event-card {
+    border: 1px solid #d9e2ef;
+}
+
+.event-card .card-title {
+    color: #16325c;
+}
+
+.event-card hr {
+    margin: 0.75rem 0 1rem;
+}

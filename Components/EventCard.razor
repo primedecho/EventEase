@@ -1,0 +1,65 @@
+@* Reusable card that displays one event and lets the user edit selected fields. *@
+
+<div class="event-card card h-100 shadow-sm">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <h2 class="h5 card-title mb-0">@Event.Name</h2>
+            <span class="badge text-bg-secondary">ID @Event.Id</span>
+        </div>
+
+        <p class="card-text mb-1"><strong>Date:</strong> @Event.Date.ToString("MMMM d, yyyy")</p>
+        <p class="card-text mb-1"><strong>Location:</strong> @Event.Location</p>
+        <p class="card-text">@Event.Description</p>
+
+        <hr />
+
+        <p class="small text-muted mb-3">
+            Edit the fields below. Two-way binding updates this event immediately.
+        </p>
+
+        <div class="mb-3">
+            <label class="form-label" for="@($"event-name-{Event.Id}")">Event name</label>
+            <input id="@($"event-name-{Event.Id}")"
+                   class="form-control"
+                   @bind="Event.Name"
+                   @bind:event="oninput"
+                   @bind:after="NotifyParentAsync" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="@($"event-date-{Event.Id}")">Event date</label>
+            <InputDate id="@($"event-date-{Event.Id}")"
+                       class="form-control"
+                       @bind-Value="Event.Date"
+                       @bind-Value:after="NotifyParentAsync" />
+        </div>
+
+        <div class="mb-0">
+            <label class="form-label" for="@($"event-location-{Event.Id}")">Location</label>
+            <input id="@($"event-location-{Event.Id}")"
+                   class="form-control"
+                   @bind="Event.Location"
+                   @bind:event="oninput"
+                   @bind:after="NotifyParentAsync" />
+        </div>
+    </div>
+</div>
+
+@code {
+    /// <summary>
+    /// Event data supplied by the parent listing page.
+    /// </summary>
+    [Parameter, EditorRequired]
+    public Event Event { get; set; } = default!;
+
+    /// <summary>
+    /// Notifies the parent after a bound field changes the event.
+    /// </summary>
+    [Parameter]
+    public EventCallback<Event> EventChanged { get; set; }
+
+    private async Task NotifyParentAsync()
+    {
+        await EventChanged.InvokeAsync(Event);
+    }
+}

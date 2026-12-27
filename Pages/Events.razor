@@ -1,0 +1,49 @@
+@page "/events"
+@using EventEase.Data
+@using EventEase.Models
+
+<PageTitle>Events</PageTitle>
+
+<h1>Events</h1>
+
+<p>
+    This page keeps a simple in-memory list of corporate and social events.
+    Each event is rendered with the reusable <code>EventCard</code> component.
+    Name, date, and location use two-way data binding. After a field changes,
+    the card notifies this page through <code>EventCallback</code>.
+</p>
+
+@if (lastChangedEvent is not null)
+{
+    <div class="alert alert-info" role="status">
+        <strong>Last updated event:</strong>
+        @lastChangedEvent.Name
+        on @lastChangedEvent.Date.ToString("MMMM d, yyyy")
+        at @lastChangedEvent.Location
+        (ID @lastChangedEvent.Id)
+    </div>
+}
+
+<div class="row g-4">
+    @foreach (var eventItem in events)
+    {
+        <div class="col-12 col-lg-6">
+            <EventCard Event="eventItem" EventChanged="HandleEventChanged" />
+        </div>
+    }
+</div>
+
+@code {
+    private List<Event> events = [];
+    private Event? lastChangedEvent;
+
+    protected override void OnInitialized()
+    {
+        events = EventCatalog.GetEvents();
+    }
+
+    private void HandleEventChanged(Event updatedEvent)
+    {
+        lastChangedEvent = updatedEvent;
+    }
+}
