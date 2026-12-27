@@ -9,7 +9,72 @@ namespace EventEase.Data;
 /// </summary>
 public static class EventCatalog
 {
-    private static readonly List<Event> Events =
+    private static List<Event> Events = CreateSampleEvents();
+    private static Dictionary<int, Event> EventsById = CreateLookup(Events);
+
+    public static int? SyntheticCount { get; private set; }
+
+    public static List<Event> GetEvents() => Events;
+
+    public static Event? GetEventById(int id) =>
+        EventsById.TryGetValue(id, out var eventItem) ? eventItem : null;
+
+    public static void EnsureDataset(int? count)
+    {
+        if (count is > 0)
+        {
+            if (SyntheticCount != count)
+            {
+                LoadSyntheticEvents(count.Value);
+            }
+
+            return;
+        }
+
+        if (SyntheticCount is not null)
+        {
+            LoadSampleEvents();
+        }
+    }
+
+    public static void LoadSampleEvents()
+    {
+        ReplaceEvents(CreateSampleEvents());
+        SyntheticCount = null;
+    }
+
+    public static void LoadSyntheticEvents(int count)
+    {
+        if (count < 1)
+        {
+            LoadSampleEvents();
+            return;
+        }
+
+        var startDate = new DateTime(2027, 1, 1);
+        ReplaceEvents(Enumerable.Range(1, count)
+            .Select(index => new Event
+            {
+                Id = index,
+                Name = $"Synthetic Event {index}",
+                Date = startDate.AddDays(index % 365),
+                Location = index % 2 == 0 ? "Conference Center" : "Community Hall",
+                Description = $"Synthetic event {index} used to measure listing performance."
+            })
+            .ToList());
+        SyntheticCount = count;
+    }
+
+    private static void ReplaceEvents(List<Event> events)
+    {
+        Events = events;
+        EventsById = CreateLookup(events);
+    }
+
+    private static Dictionary<int, Event> CreateLookup(List<Event> events) =>
+        events.ToDictionary(eventItem => eventItem.Id);
+
+    private static List<Event> CreateSampleEvents() =>
     [
         new Event
         {
@@ -60,9 +125,4 @@ public static class EventCatalog
             Description = "Casual after-work social for colleagues, friends, and invited guests."
         }
     ];
-
-    public static List<Event> GetEvents() => Events;
-
-    public static Event? GetEventById(int id) =>
-        Events.FirstOrDefault(eventItem => eventItem.Id == id);
 }

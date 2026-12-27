@@ -9,3 +9,7 @@
 .event-card hr {
     margin: 0.75rem 0 1rem;
 }
+
+.event-card .invalid-feedback {
+    display: block;
+}

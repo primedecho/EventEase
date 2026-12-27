@@ -1,12 +1,11 @@
 @page "/events/{Id:int}/register"
 
-<PageTitle>Event registration</PageTitle>
+<PageTitle>@(selectedEvent is null ? "Event not found" : "Event registration")</PageTitle>
 
 @if (selectedEvent is null)
 {
-    <h1>Event not found</h1>
-    <p>Registration is unavailable because no event exists with ID @Id.</p>
-    <NavLink class="btn btn-outline-primary" href="events">Back to events</NavLink>
+    <EventNotFound Title="Event not found"
+                   Message="@($"Registration is unavailable because no event exists with ID {Id}.")" />
 }
 else
 {
@@ -45,6 +44,6 @@ else
 
     protected override void OnParametersSet()
     {
-        selectedEvent = EventCatalog.GetEventById(Id);
+        selectedEvent = Id > 0 ? EventCatalog.GetEventById(Id) : null;
     }
 }

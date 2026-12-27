@@ -1,4 +1,4 @@
-@* Reusable card that displays one event and lets the user edit selected fields. *@
+@* Reusable card that displays one event and validates editable fields. *@
 
 <div class="event-card card h-100 shadow-sm">
     <div class="card-body">
@@ -20,33 +20,47 @@
         <hr />
 
         <p class="small text-muted mb-3">
-            Edit the fields below. Two-way binding updates this event immediately.
+            Edit the fields below. Valid changes update this event immediately.
+            Invalid values stay in the editor and are not saved to the event.
         </p>
 
         <div class="mb-3">
             <label class="form-label" for="@($"event-name-{Event.Id}")">Event name</label>
             <input id="@($"event-name-{Event.Id}")"
-                   class="form-control"
-                   @bind="Event.Name"
+                   class="form-control @(nameError is null ? null : "is-invalid")"
+                   @bind="editName"
                    @bind:event="oninput"
-                   @bind:after="NotifyParentAsync" />
+                   @bind:after="OnNameChangedAsync" />
+            @if (nameError is not null)
+            {
+                <div class="invalid-feedback d-block">@nameError</div>
+            }
         </div>
 
         <div class="mb-3">
             <label class="form-label" for="@($"event-date-{Event.Id}")">Event date</label>
-            <InputDate id="@($"event-date-{Event.Id}")"
-                       class="form-control"
-                       @bind-Value="Event.Date"
-                       @bind-Value:after="NotifyParentAsync" />
+            <InputDate TValue="DateTime?"
+                       id="@($"event-date-{Event.Id}")"
+                       class="@($"form-control {(dateError is null ? string.Empty : "is-invalid")}")"
+                       @bind-Value="editDate"
+                       @bind-Value:after="OnDateChangedAsync" />
+            @if (dateError is not null)
+            {
+                <div class="invalid-feedback d-block">@dateError</div>
+            }
         </div>
 
         <div class="mb-0">
             <label class="form-label" for="@($"event-location-{Event.Id}")">Location</label>
             <input id="@($"event-location-{Event.Id}")"
-                   class="form-control"
-                   @bind="Event.Location"
+                   class="form-control @(locationError is null ? null : "is-invalid")"
+                   @bind="editLocation"
                    @bind:event="oninput"
-                   @bind:after="NotifyParentAsync" />
+                   @bind:after="OnLocationChangedAsync" />
+            @if (locationError is not null)
+            {
+                <div class="invalid-feedback d-block">@locationError</div>
+            }
         </div>
     </div>
 </div>
@@ -59,10 +73,135 @@
     public Event Event { get; set; } = default!;
 
     /// <summary>
-    /// Notifies the parent after a bound field changes the event.
+    /// Notifies the parent after a valid field change updates the event.
     /// </summary>
     [Parameter]
     public EventCallback<Event> EventChanged { get; set; }
+
+    private int loadedEventId;
+    private string editName = string.Empty;
+    private DateTime? editDate;
+    private string editLocation = string.Empty;
+    private string? nameError;
+    private string? dateError;
+    private string? locationError;
+
+    private bool dirty = true;
+    private int renderedId;
+    private string renderedName = string.Empty;
+    private DateTime renderedDate;
+    private string renderedLocation = string.Empty;
+    private string renderedEditName = string.Empty;
+    private DateTime? renderedEditDate;
+    private string renderedEditLocation = string.Empty;
+    private string? renderedNameError;
+    private string? renderedDateError;
+    private string? renderedLocationError;
+
+    protected override void OnParametersSet()
+    {
+        if (loadedEventId != Event.Id)
+        {
+            loadedEventId = Event.Id;
+            editName = Event.Name;
+            editDate = Event.Date;
+            editLocation = Event.Location;
+            nameError = null;
+            dateError = null;
+            locationError = null;
+            dirty = true;
+        }
+    }
+
+    protected override bool ShouldRender()
+    {
+        return dirty
+            || Event.Id != renderedId
+            || Event.Name != renderedName
+            || Event.Date != renderedDate
+            || Event.Location != renderedLocation
+            || editName != renderedEditName
+            || editDate != renderedEditDate
+            || editLocation != renderedEditLocation
+            || nameError != renderedNameError
+            || dateError != renderedDateError
+            || locationError != renderedLocationError;
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        dirty = false;
+        renderedId = Event.Id;
+        renderedName = Event.Name;
+        renderedDate = Event.Date;
+        renderedLocation = Event.Location;
+        renderedEditName = editName;
+        renderedEditDate = editDate;
+        renderedEditLocation = editLocation;
+        renderedNameError = nameError;
+        renderedDateError = dateError;
+        renderedLocationError = locationError;
+    }
+
+    private async Task OnNameChangedAsync()
+    {
+        dirty = true;
+        if (string.IsNullOrWhiteSpace(editName))
+        {
+            nameError = "Event name is required.";
+            return;
+        }
+
+        nameError = null;
+        var trimmedName = editName.Trim();
+        if (Event.Name == trimmedName)
+        {
+            return;
+        }
+
+        Event.Name = trimmedName;
+        await NotifyParentAsync();
+    }
+
+    private async Task OnDateChangedAsync()
+    {
+        dirty = true;
+        if (editDate is null || editDate.Value == default)
+        {
+            dateError = "Enter a valid event date.";
+            return;
+        }
+
+        dateError = null;
+        var newDate = editDate.Value.Date;
+        if (Event.Date == newDate)
+        {
+            return;
+        }
+
+        Event.Date = newDate;
+        await NotifyParentAsync();
+    }
+
+    private async Task OnLocationChangedAsync()
+    {
+        dirty = true;
+        if (string.IsNullOrWhiteSpace(editLocation))
+        {
+            locationError = "Location is required.";
+            return;
+        }
+
+        locationError = null;
+        var trimmedLocation = editLocation.Trim();
+        if (Event.Location == trimmedLocation)
+        {
+            return;
+        }
+
+        Event.Location = trimmedLocation;
+        await NotifyParentAsync();
+    }
 
     private async Task NotifyParentAsync()
     {

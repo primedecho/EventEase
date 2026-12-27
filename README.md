@@ -2,7 +2,7 @@
 
 EventEase is a standalone Blazor WebAssembly application. It is being built as a Coursera practice project and will be developed in stages across three practice activities.
 
-The application lists fictional corporate and social events with a reusable event card. Users can open event details from a card and continue to a registration placeholder for that event. Full registration, attendance tracking, and session management are not included yet.
+The application lists fictional corporate and social events with a reusable event card. Users can edit event name, date, and location with validation, open event details from a card, and continue to a registration placeholder for that event. Full registration, attendance tracking, and session management are not included yet.
 
 ## Features
 
@@ -10,9 +10,12 @@ The application lists fictional corporate and social events with a reusable even
 - Render each event with a reusable `EventCard` component
 - Show event ID, name, date, location, and description
 - Edit event name, date, and location with two-way data binding
-- Notify the parent events page of changes through `EventCallback`
+- Reject empty names, missing locations, and invalid dates
+- Notify the parent events page of valid changes through `EventCallback`
 - Navigate between Home, event listing, event details, and registration routes
 - Retrieve a selected event by ID from the shared in-memory catalog
+- Show a user-friendly not-found experience for missing events and invalid routes
+- Paginate large event collections
 
 Event data is not saved after the browser session ends. The project does not use a database, user accounts, or extra NuGet packages.
 
@@ -24,6 +27,7 @@ Event data is not saved after the browser session ends. The project does not use
 | Event listing | `/events` |
 | Event details | `/events/{id}` |
 | Event registration | `/events/{id}/register` |
+| Large dataset test | `/events?count=500` |
 
 ## Requirements
 
@@ -53,7 +57,7 @@ dotnet run
 
 Then open the URL shown in the terminal, typically `https://localhost:7019` or `http://localhost:5265`.
 
-Open **Events** in the navigation menu, or go to `/events`. Use **View details** on a card to open that event, then **Register for this event** to open the registration placeholder.
+Open **Events** in the navigation menu, or go to `/events`. Use **View details** on a card to open that event, then **Register for this event** to open the registration placeholder. To measure listing performance with a larger collection, open `/events?count=500`.
 
 ## Project structure
 
@@ -65,10 +69,11 @@ EventEase/
 ├── README.md
 ├── .gitignore
 ├── Components/
-│   ├── EventCard.razor          # Reusable event card with two-way binding
-│   └── EventCard.razor.css
+│   ├── EventCard.razor          # Reusable event card with validation
+│   ├── EventCard.razor.css
+│   └── EventNotFound.razor      # Shared not-found experience
 ├── Data/
-│   └── EventCatalog.cs          # Shared in-memory sample events
+│   └── EventCatalog.cs          # Shared in-memory sample and synthetic events
 ├── Models/
 │   └── Event.cs                 # Event model
 ├── Layout/                      # Main layout and navigation
@@ -77,6 +82,7 @@ EventEase/
 │   ├── Events.razor             # Event listing page at /events
 │   ├── EventDetails.razor       # Event details page at /events/{id}
 │   ├── EventRegistration.razor  # Registration placeholder at /events/{id}/register
+│   ├── NotFound.razor           # Invalid route page
 │   ├── Counter.razor
 │   └── Weather.razor
 ├── Properties/
@@ -93,9 +99,11 @@ The project is built in separate stages. Each stage is committed and pushed on i
 1. **Repository setup** — Created the Blazor WebAssembly application, Git repository, `.gitignore`, README, and `docs` folder.
 2. **Event Card** — Added the event model, reusable card, two-way data binding, and event listing page.
 3. **Routing** — Added event details and registration routes, route parameters, and navigation between pages.
-4. **Practice activities** — Remaining EventEase features will be added according to the Coursera practice activities.
+4. **Debugging and optimization** — Added validation, a shared not-found experience, pagination, and measured rendering improvements.
+5. **Practice activities** — Remaining EventEase features will be added according to the Coursera practice activities.
 
 ## Documentation
 
 - [Event Card](docs/01-Event-Card.md) — Razor components, parameters, `EventCallback`, two-way data binding, and test steps
 - [Routing](docs/02-Routing.md) — Blazor routing, route parameters, programmatic navigation, and invalid ID behavior
+- [Debugging and Optimization](docs/03-Debugging-and-Optimization.md) — Actual problems, fixes, performance measurements, and limitations

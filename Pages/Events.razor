@@ -9,8 +9,13 @@
 <p>
     This page keeps a simple in-memory list of corporate and social events.
     Each event is rendered with the reusable <code>EventCard</code> component.
-    Open a card to view event details. Name, date, and location use two-way data binding.
-    After a field changes, the card notifies this page through <code>EventCallback</code>.
+    Open a card to view event details. Name, date, and location use two-way data binding
+    and are validated before they update the event.
+</p>
+
+<p class="text-muted">
+    Showing @firstItemNumber-@lastItemNumber of @events.Count events.
+    Performance test dataset: <a href="events?count=500"><code>/events?count=500</code></a>.
 </p>
 
 @if (lastChangedEvent is not null)
@@ -24,26 +29,112 @@
     </div>
 }
 
-<div class="row g-4">
-    @foreach (var eventItem in events)
+<div class="row g-4" data-total-events="@events.Count" data-rendered-cards="@visibleEvents.Count">
+    @foreach (var eventItem in visibleEvents)
     {
-        <div class="col-12 col-lg-6">
+        <div @key="eventItem.Id" class="col-12 col-lg-6">
             <EventCard Event="eventItem" EventChanged="HandleEventChanged" />
         </div>
     }
 </div>
 
-@code {
-    private List<Event> events = [];
-    private Event? lastChangedEvent;
+@if (totalPages > 1)
+{
+    <nav class="d-flex align-items-center gap-2 mt-4" aria-label="Event pages">
+        <button class="btn btn-outline-primary" disabled="@(currentPage == 1)" @onclick="GoToPreviousPage">Previous</button>
+        <span>Page @currentPage of @totalPages</span>
+        <button class="btn btn-outline-primary" disabled="@(currentPage == totalPages)" @onclick="GoToNextPage">Next</button>
+    </nav>
+}
 
-    protected override void OnInitialized()
+@code {
+    private const int PageSize = 6;
+
+    private List<Event> events = [];
+    private List<Event> visibleEvents = [];
+    private Event? lastChangedEvent;
+    private int currentPage = 1;
+    private int renderedPage;
+    private int renderedEventCount = -1;
+    private int? loadedCount;
+    private int lastChangedId;
+    private string lastChangedName = string.Empty;
+    private DateTime lastChangedDate;
+    private string lastChangedLocation = string.Empty;
+
+    [SupplyParameterFromQuery(Name = "count")]
+    public int? Count { get; set; }
+
+    private int totalPages => Math.Max(1, (int)Math.Ceiling(events.Count / (double)PageSize));
+    private int firstItemNumber => events.Count == 0 ? 0 : ((currentPage - 1) * PageSize) + 1;
+    private int lastItemNumber => Math.Min(currentPage * PageSize, events.Count);
+
+    protected override void OnParametersSet()
     {
+        EventCatalog.EnsureDataset(Count);
         events = EventCatalog.GetEvents();
+
+        if (loadedCount != Count)
+        {
+            loadedCount = Count;
+            currentPage = 1;
+            lastChangedEvent = null;
+        }
+
+        if (currentPage > totalPages)
+        {
+            currentPage = totalPages;
+        }
+
+        if (renderedPage != currentPage || renderedEventCount != events.Count)
+        {
+            RefreshVisibleEvents();
+        }
     }
 
     private void HandleEventChanged(Event updatedEvent)
     {
+        if (lastChangedEvent is not null
+            && lastChangedId == updatedEvent.Id
+            && lastChangedName == updatedEvent.Name
+            && lastChangedDate == updatedEvent.Date
+            && lastChangedLocation == updatedEvent.Location)
+        {
+            return;
+        }
+
         lastChangedEvent = updatedEvent;
+        lastChangedId = updatedEvent.Id;
+        lastChangedName = updatedEvent.Name;
+        lastChangedDate = updatedEvent.Date;
+        lastChangedLocation = updatedEvent.Location;
+    }
+
+    private void GoToPreviousPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+            RefreshVisibleEvents();
+        }
+    }
+
+    private void GoToNextPage()
+    {
+        if (currentPage < totalPages)
+        {
+            currentPage++;
+            RefreshVisibleEvents();
+        }
+    }
+
+    private void RefreshVisibleEvents()
+    {
+        visibleEvents = events
+            .Skip((currentPage - 1) * PageSize)
+            .Take(PageSize)
+            .ToList();
+        renderedPage = currentPage;
+        renderedEventCount = events.Count;
     }
 }

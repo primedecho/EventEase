@@ -1,0 +1,17 @@
+<div class="alert alert-warning" role="alert">
+    <h1>@Title</h1>
+    <p>@Message</p>
+    <p class="mb-0">
+        <NavLink href="">Home</NavLink>
+        <span class="mx-2">|</span>
+        <NavLink href="events">Back to events</NavLink>
+    </p>
+</div>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = "Not found";
+
+    [Parameter]
+    public string Message { get; set; } = "Sorry, the content you are looking for does not exist.";
+}
