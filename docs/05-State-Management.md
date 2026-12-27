@@ -85,6 +85,7 @@ Two keys are stored:
 
 - `eventease.userSession` — current session name, email, and registered event IDs
 - `eventease.registrations` — registration records needed to restore attendee counts
+- `eventease.attendance` — attendance records restored with the registration list
 
 No passwords, tokens, or other credentials are stored.
 
@@ -96,7 +97,7 @@ No passwords, tokens, or other credentials are stored.
 4. Both services write the updated state to session storage and notify subscribers.
 5. Navigation keeps the same scoped services, so the session panel and event pages stay in sync.
 6. A refresh restarts the app, then session storage restores the session and registrations.
-7. **Clear session** empties both services and removes both storage keys.
+7. **Clear session** empties the session, registration, and attendance services and removes the stored keys.
 
 ## How to test
 

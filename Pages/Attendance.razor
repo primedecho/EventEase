@@ -1,0 +1,222 @@
+@page "/attendance"
+@implements IDisposable
+@inject AttendanceService AttendanceService
+@inject RegistrationService RegistrationService
+
+<PageTitle>Attendance tracker</PageTitle>
+
+<h1>Attendance tracker</h1>
+
+<p>
+    Select an event to review registered attendees, mark attendance, and correct a check-in if needed.
+    This is a local demonstration feature for the current browser tab.
+</p>
+
+<div class="mb-3">
+    <label class="form-label" for="attendance-event">Event</label>
+    <select id="attendance-event"
+            class="form-select"
+            value="@selectedEventId"
+            @onchange="HandleEventSelected">
+        <option value="0">Select an event</option>
+        @foreach (var eventItem in events)
+        {
+            <option value="@eventItem.Id">@eventItem.Name (ID @eventItem.Id)</option>
+        }
+    </select>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(statusMessage))
+{
+    <div class="alert @(statusIsError ? "alert-danger" : "alert-success")" role="@(statusIsError ? "alert" : "status")">
+        @statusMessage
+    </div>
+}
+
+@if (selectedEventId > 0 && selectedEvent is null)
+{
+    <EventNotFound Title="Event not found"
+                   Message="@($"Attendance cannot be tracked because no event exists with ID {selectedEventId}.")" />
+}
+else if (selectedEvent is null)
+{
+    <p>Select an event to display its registered attendees.</p>
+}
+else
+{
+    <h2 class="h5">@selectedEvent.Name</h2>
+    <p class="text-muted mb-3">
+        @selectedEvent.Date.ToString("MMMM d, yyyy") · @selectedEvent.Location
+    </p>
+
+    <dl class="row" data-attendance-summary>
+        <dt class="col-sm-4">Total registrations</dt>
+        <dd class="col-sm-8" data-registration-count>@registrationCount</dd>
+
+        <dt class="col-sm-4">Attended</dt>
+        <dd class="col-sm-8" data-attended-count>@attendedCount</dd>
+
+        <dt class="col-sm-4">Not yet attended</dt>
+        <dd class="col-sm-8" data-not-attended-count>@notYetAttendedCount</dd>
+    </dl>
+
+    @if (attendees.Count == 0)
+    {
+        <p>No attendees have registered for this event yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Attendee</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var attendee in attendees)
+                    {
+                        var participationStatus = AttendanceService.GetParticipationStatus(attendee.Id);
+                        var isAttended = participationStatus == AttendanceStatus.Attended;
+
+                        <tr data-registration-id="@attendee.Id">
+                            <td>@attendee.AttendeeName</td>
+                            <td>@attendee.Email</td>
+                            <td>
+                                <span class="badge text-bg-secondary me-1">Registered</span>
+                                @if (isAttended)
+                                {
+                                    <span class="badge text-bg-success">Attended</span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-warning">Not yet attended</span>
+                                }
+                            </td>
+                            <td>
+                                @if (isAttended)
+                                {
+                                    <button class="btn btn-outline-secondary btn-sm"
+                                            type="button"
+                                            @onclick="() => CorrectAttendanceAsync(attendee.Id)">
+                                        Mark not attended
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-primary btn-sm"
+                                            type="button"
+                                            @onclick="() => MarkAttendedAsync(attendee.Id)">
+                                        Mark attended
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "eventId")]
+    public int? EventId { get; set; }
+
+    private List<Event> events = [];
+    private Event? selectedEvent;
+    private List<Registration> attendees = [];
+    private int selectedEventId;
+    private int registrationCount;
+    private int attendedCount;
+    private int notYetAttendedCount;
+    private string? statusMessage;
+    private bool statusIsError;
+    private int? loadedQueryEventId;
+
+    protected override void OnInitialized()
+    {
+        events = EventCatalog.GetEvents();
+        RegistrationService.OnChange += HandleSharedStateChanged;
+        AttendanceService.OnChange += HandleSharedStateChanged;
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (EventId is > 0 && loadedQueryEventId != EventId)
+        {
+            loadedQueryEventId = EventId;
+            selectedEventId = EventId.Value;
+            statusMessage = null;
+        }
+
+        RefreshAttendanceState();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        await RegistrationService.InitializeAsync();
+        await AttendanceService.InitializeAsync();
+        RefreshAttendanceState();
+        StateHasChanged();
+    }
+
+    private void HandleEventSelected(ChangeEventArgs args)
+    {
+        selectedEventId = int.TryParse(args.Value?.ToString(), out var eventId) ? eventId : 0;
+        statusMessage = null;
+        RefreshAttendanceState();
+    }
+
+    private async Task MarkAttendedAsync(int registrationId)
+    {
+        var result = await AttendanceService.MarkAttendedAsync(registrationId);
+        ApplyResult(result, result.Succeeded ? "Attendee marked as attended." : null);
+    }
+
+    private async Task CorrectAttendanceAsync(int registrationId)
+    {
+        var result = await AttendanceService.CorrectAttendanceAsync(registrationId);
+        ApplyResult(result, result.Succeeded ? "Attendance was corrected to not yet attended." : null);
+    }
+
+    private void ApplyResult(AttendanceResult result, string? successMessage)
+    {
+        statusIsError = !result.Succeeded;
+        statusMessage = result.Succeeded
+            ? successMessage
+            : result.ErrorMessage ?? "The attendance update could not be saved.";
+        RefreshAttendanceState();
+    }
+
+    private void RefreshAttendanceState()
+    {
+        selectedEvent = selectedEventId > 0 ? EventCatalog.GetEventById(selectedEventId) : null;
+        attendees = selectedEvent is null
+            ? []
+            : RegistrationService.GetRegistrationsForEvent(selectedEvent.Id).ToList();
+        registrationCount = attendees.Count;
+        attendedCount = selectedEvent is null ? 0 : AttendanceService.GetAttendanceCount(selectedEvent.Id);
+        notYetAttendedCount = selectedEvent is null ? 0 : Math.Max(0, registrationCount - attendedCount);
+    }
+
+    private void HandleSharedStateChanged()
+    {
+        RefreshAttendanceState();
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        RegistrationService.OnChange -= HandleSharedStateChanged;
+        AttendanceService.OnChange -= HandleSharedStateChanged;
+    }
+}

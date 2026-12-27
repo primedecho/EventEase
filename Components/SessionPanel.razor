@@ -1,6 +1,7 @@
 @implements IDisposable
 @inject UserSessionService UserSessionService
 @inject RegistrationService RegistrationService
+@inject AttendanceService AttendanceService
 
 <div class="session-panel border rounded p-3 mb-3" data-session-panel>
     @if (!initialized)
@@ -43,6 +44,7 @@
     {
         UserSessionService.OnChange += HandleStateChanged;
         RegistrationService.OnChange += HandleStateChanged;
+        AttendanceService.OnChange += HandleStateChanged;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -53,6 +55,7 @@
         }
 
         await RegistrationService.InitializeAsync();
+        await AttendanceService.InitializeAsync();
         await UserSessionService.InitializeAsync();
         initialized = true;
         UpdateSummary();
@@ -62,6 +65,7 @@
     private async Task ClearSessionAsync()
     {
         await UserSessionService.ClearAsync();
+        await AttendanceService.ClearAsync();
         await RegistrationService.ClearAsync();
     }
 
@@ -91,5 +95,6 @@
     {
         UserSessionService.OnChange -= HandleStateChanged;
         RegistrationService.OnChange -= HandleStateChanged;
+        AttendanceService.OnChange -= HandleStateChanged;
     }
 }

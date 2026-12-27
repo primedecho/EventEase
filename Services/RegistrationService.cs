@@ -42,6 +42,9 @@ public class RegistrationService
         NotifyStateChanged();
     }
 
+    public Registration? GetRegistrationById(int registrationId) =>
+        registrations.FirstOrDefault(registration => registration.Id == registrationId);
+
     public IReadOnlyList<Registration> GetRegistrationsForEvent(int eventId) =>
         registrations
             .Where(registration => registration.EventId == eventId)
