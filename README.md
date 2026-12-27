@@ -1,141 +1,248 @@
 # EventEase
 
-EventEase is a standalone Blazor WebAssembly application. It is being built as a Coursera practice project and will be developed in stages across three practice activities.
+EventEase is a standalone Blazor WebAssembly application for browsing fictional corporate and social events, registering attendees, tracking a browser-tab session, and recording local attendance. It was built as the final project for the Coursera course **Blazor for Front-End Development**.
 
-The application lists fictional corporate and social events with a reusable event card. Users can edit event name, date, and location with validation, open event details from a card, and register for an event with a validated form. A simple browser-tab session tracks the current user and registered events. An attendance tracker records local check-ins for registered attendees.
+The application is client-side only. Event, registration, session, and attendance data stay in the current browser tab. There is no database, password login, or server-side account system.
 
-## Features
+## Project overview
 
-- Display an in-memory list of corporate and social events
-- Render each event with a reusable `EventCard` component
-- Show event ID, name, date, location, description, and registration count
-- Edit event name, date, and location with two-way data binding
-- Reject empty names, missing locations, and invalid dates
-- Notify the parent events page of valid changes through `EventCallback`
-- Navigate between Home, event listing, event details, and registration routes
-- Retrieve a selected event by ID from the shared in-memory catalog
-- Show a user-friendly not-found experience for missing events and invalid routes
-- Paginate large event collections
-- Register attendees with `EditForm`, DataAnnotations validation, and duplicate checks
-- Track the current session and registered events across navigation and page refresh
-- Clear the current session from the session panel
-- Select an event and track registered, attended, and not-yet-attended statuses
-- Mark attendance, correct a check-in, and show registration and attendance counts
-- Use a responsive layout with consistent navigation, accessible forms, and clear empty or not-found states
+EventEase lets a user:
 
-Event, registration, session, and attendance data stay in the current browser tab. The project does not use a database, passwords, user accounts, or extra NuGet packages. The session tracker and attendance tracker are educational client-side features, not secure authentication or a production administration system.
+- Browse a catalog of sample events
+- Open event details and register attendees
+- Edit event name, date, and location with validation
+- Keep a simple session while moving between pages and after a refresh
+- Mark attendance and review participation counts
 
-## Routes
+The default catalog contains six sample events. A larger generated dataset is available at `/events?count=500` for listing and pagination checks.
 
-| Page | Route |
+## Technologies used
+
+| Technology | Role |
 | --- | --- |
-| Home | `/` |
-| Event listing | `/events` |
-| Event details | `/events/{id}` |
-| Event registration | `/events/{id}/register` |
-| Attendance tracker | `/attendance` |
-| Large dataset test | `/events?count=500` |
+| .NET 11 | Application SDK and runtime |
+| Blazor WebAssembly | Client-side UI framework |
+| C# and Razor | Components, pages, models, and services |
+| HTML, CSS, and Bootstrap 5.3 CSS | Layout, forms, and responsive presentation |
+| DataAnnotations | Registration field validation |
+| Browser `sessionStorage` | Tab-scoped persistence through JavaScript interop |
+| Git and GitHub | Source control and public project repository |
 
-## Requirements
+The project uses the Blazor WebAssembly template packages only:
+
+- `Microsoft.AspNetCore.Components.WebAssembly`
+- `Microsoft.AspNetCore.Components.Gateway`
+
+No extra NuGet packages were added.
+
+## Application features
+
+- Reusable `EventCard` component showing event ID, name, date, location, description, registration count, and attendance count
+- Two-way editing of event name, date, and location
+- Validation that rejects empty names, missing locations, and invalid dates
+- Event listing, details, and registration routes with integer IDs
+- Friendly not-found pages for missing events and unknown routes
+- Pagination for large event collections
+- Registration form with required fields, email checks, and duplicate prevention
+- Session panel that shows the current attendee and registered events
+- Session restore after a browser refresh, plus a **Clear session** action
+- Attendance tracker for registered, attended, and not-yet-attended statuses
+- Attendance correction and matching statistics on the details and attendance pages
+- Responsive layout for desktop and narrow viewports
+
+## Project architecture
+
+```text
+Browser
+  └── Blazor WebAssembly host (Program.cs, App.razor, MainLayout)
+        ├── Pages: Home, Events, EventDetails, EventRegistration, Attendance, NotFound
+        ├── Components: EventCard, SessionPanel, EventNotFound, layout helpers
+        ├── Data: EventCatalog (in-memory sample and synthetic events)
+        ├── Models: Event, Registration, UserSession, AttendanceRecord
+        └── Services (scoped DI)
+              ├── RegistrationService
+              ├── UserSessionService
+              ├── AttendanceService
+              └── BrowserSessionStorage  →  wwwroot/js/sessionStorage.js
+```
+
+`Program.cs` registers the scoped services. Pages and components inject those services instead of creating their own stores. `EventCatalog` is a shared in-memory list so listing, details, registration, and attendance pages can look up the same events by ID.
+
+```text
+EventEase/
+├── App.razor
+├── Program.cs
+├── EventEase.csproj
+├── README.md
+├── Components/
+│   ├── EventCard.razor
+│   ├── EventNotFound.razor
+│   ├── SessionPanel.razor
+│   └── ...
+├── Data/EventCatalog.cs
+├── Models/
+├── Services/
+├── Layout/
+├── Pages/
+├── wwwroot/
+├── docs/
+└── submission/Submission.md
+```
+
+`bin/`, `obj/`, and publish output are ignored by Git.
+
+## Installation and running instructions
+
+### Requirements
 
 - [.NET 11 SDK](https://dotnet.microsoft.com/download)
 
-## Running instructions
-
-Clone the repository and open the project folder:
+### Clone, restore, and run
 
 ```bash
 git clone https://github.com/primedecho/EventEase.git
 cd EventEase
-```
-
-Restore and build the application:
-
-```bash
 dotnet restore
 dotnet build
-```
-
-Run the application:
-
-```bash
 dotnet run
 ```
 
-Then open the URL shown in the terminal, typically `https://localhost:7019` or `http://localhost:5265`.
+Open the URL shown in the terminal, typically `https://localhost:7019` or `http://localhost:5265`.
 
-Open **Events** in the navigation menu, or go to `/events`. Use **View details** on a card to open that event, then **Register for this event** to open the registration form. After registering, the session panel shows the current user and registered events. Open **Attendance** to select an event, mark attendees as present, and review participation counts. Use **Clear session** to reset that state.
+### Suggested walkthrough
 
-## Project structure
+1. Open **Events** or go to `/events`.
+2. Edit an event name, date, or location and confirm the card updates.
+3. Open **View details**, then **Register for this event**.
+4. Submit an empty or invalid registration, then register with a valid name and email.
+5. Confirm the session panel shows the attendee and registered event.
+6. Open **Attendance**, mark an attendee present, then correct the check-in.
+7. Refresh the browser and confirm the session, registrations, and attendance return.
+8. Open `/events?count=500` to review pagination.
 
-```text
-EventEase/
-├── App.razor                    # Root router
-├── Program.cs                   # Blazor WebAssembly host and service registration
-├── EventEase.csproj
-├── README.md
-├── .gitignore
-├── Components/
-│   ├── EventCard.razor          # Reusable event card with validation
-│   ├── EventCard.razor.css
-│   ├── EventNotFound.razor      # Shared not-found experience
-│   ├── SessionPanel.razor       # Current session display and clearing
-│   └── SessionPanel.razor.css
-├── Data/
-│   └── EventCatalog.cs          # Shared in-memory sample and synthetic events
-├── Models/
-│   ├── Event.cs                 # Event model
-│   ├── Registration.cs          # Registration model with validation attributes
-│   ├── AttendanceRecord.cs      # Attendance check-in model
-│   ├── AttendanceStatus.cs      # Registered, attended, and not-yet-attended statuses
-│   ├── UserSession.cs           # Client-side session model
-│   └── NotWhiteSpaceAttribute.cs
-├── Services/
-│   ├── BrowserSessionStorage.cs # sessionStorage access through JS interop
-│   ├── RegistrationService.cs   # Registration storage and duplicate checks
-│   ├── RegistrationResult.cs
-│   ├── AttendanceService.cs     # Attendance tracking and duplicate checks
-│   ├── AttendanceResult.cs
-│   └── UserSessionService.cs    # Shared session state
-├── Layout/                      # Main layout and navigation
-├── Pages/
-│   ├── Home.razor               # Home page at /
-│   ├── Events.razor             # Event listing page at /events
-│   ├── EventDetails.razor       # Event details page at /events/{id}
-│   ├── EventRegistration.razor  # Registration form at /events/{id}/register
-│   ├── Attendance.razor         # Attendance tracker at /attendance
-│   ├── NotFound.razor           # Invalid route page
-│   ├── Counter.razor
-│   └── Weather.razor
-├── Properties/
-├── wwwroot/
-│   ├── js/sessionStorage.js     # Browser session storage helpers
-│   └── ...                      # Static files and host page
-└── docs/                        # Course notes and activity documentation
+### Release build and publish
+
+```bash
+dotnet build -c Release
+dotnet publish -c Release
 ```
 
-`bin/` and `obj/` are build output folders. They are ignored by Git and are not part of the published source.
+Published files need a host that falls back unknown routes to `index.html`.
 
-## Development stages
+## Blazor routing implementation
 
-The project is built in separate stages. Each stage is committed and pushed on its own.
+`App.razor` hosts the Blazor `Router`. A page is routable when it has an `@page` directive.
 
-1. **Repository setup** — Created the Blazor WebAssembly application, Git repository, `.gitignore`, README, and `docs` folder.
-2. **Event Card** — Added the event model, reusable card, two-way data binding, and event listing page.
-3. **Routing** — Added event details and registration routes, route parameters, and navigation between pages.
-4. **Debugging and optimization** — Added validation, a shared not-found experience, pagination, and measured rendering improvements.
-5. **Registration** — Added the registration model, validated EditForm, in-memory registration service, and updated event displays.
-6. **State management** — Added shared session state, browser session storage, and session clearing.
-7. **Attendance tracker** — Added local attendance tracking, status display, and participation counts.
-8. **Interface polish** — Refined layout, navigation, event cards, forms, statistics, and responsive states.
-9. **Final testing** — Reviewed the completed application, fixed issues found in testing, removed unused files, and verified Release build and publish.
+| Page | Route | File |
+| --- | --- | --- |
+| Home | `/` | `Pages/Home.razor` |
+| Event listing | `/events` | `Pages/Events.razor` |
+| Event details | `/events/{Id:int}` | `Pages/EventDetails.razor` |
+| Event registration | `/events/{Id:int}/register` | `Pages/EventRegistration.razor` |
+| Attendance tracker | `/attendance` | `Pages/Attendance.razor` |
+| Large dataset test | `/events?count=500` | `Pages/Events.razor` |
+| Not found | unmatched routes | `Pages/NotFound.razor` |
+
+The `:int` constraint accepts only integer IDs. `/events/1` opens the details page. `/events/abc` does not match and shows the not-found page.
+
+Route values are received as parameters:
+
+```razor
+@page "/events/{Id:int}"
+
+[Parameter]
+public int Id { get; set; }
+```
+
+The details page loads the event with `EventCatalog.GetEventById(Id)`. If the ID is missing, zero, negative, or unknown, the page shows `EventNotFound`.
+
+Navigation uses `NavLink` for menus and in-app links. The details page also uses `NavigationManager.NavigateTo` for the **Register for this event** button.
+
+## Two-way data binding implementation
+
+`Pages/Events.razor` passes each catalog event into `EventCard`:
+
+```razor
+<EventCard Event="eventItem" EventChanged="HandleEventChanged" />
+```
+
+`EventCard` keeps local editor values and binds them to the input fields:
+
+- Event name: `@bind="editName"` with `@bind:event="oninput"`
+- Event date: `@bind-Value="editDate"` on `InputDate`
+- Location: `@bind="editLocation"` with `@bind:event="oninput"`
+
+The editor stays in sync with the typed or selected value. A value is copied onto the shared `Event` object only when it is valid. The card heading, date, and location then re-render from that object. After a valid change, `EventCallback<Event>` notifies the events page, which updates the **Last updated event** message.
+
+Because the parent and child share the same `Event` instance, a later visit to `/events/{id}` shows the edited values during in-app navigation.
+
+## Registration form validation
+
+`Pages/EventRegistration.razor` uses `EditForm`, `DataAnnotationsValidator`, `InputText`, and `ValidationMessage`.
+
+`Models/Registration.cs` requires:
+
+- Attendee name: required, not whitespace, at least 2 characters, at most 100 characters
+- Email: required, not whitespace, valid email format, at most 200 characters
+
+`OnInvalidSubmit` refuses the save and shows a form-level message. A valid submit calls `RegistrationService.RegisterAsync`, which also rejects a missing event and a duplicate email for the same event. Duplicate checks ignore email letter case. A successful registration updates the attendee list, event counts, and session panel.
+
+## State management
+
+Shared state lives in scoped services registered in `Program.cs`:
+
+- `UserSessionService` — current display name, email, and registered event IDs
+- `RegistrationService` — registration records and duplicate checks
+- `AttendanceService` — check-in records
+- `BrowserSessionStorage` — JSON read and write through `sessionStorage`
+
+In Blazor WebAssembly, a scoped service lasts for the running application in the current tab. Navigation keeps the same instances, so the session panel and event pages stay in sync. Each service raises `OnChange`. Subscribing components call `StateHasChanged`.
+
+A refresh restarts the application, so `SessionPanel` restores:
+
+- `eventease.userSession`
+- `eventease.registrations`
+- `eventease.attendance`
+
+**Clear session** empties the in-memory services and removes those keys. This is educational tab state. It does not authenticate a user.
+
+## Attendance tracking
+
+`Pages/Attendance.razor` lets the user select an event, review registered attendees, mark attendance, and correct a check-in.
+
+`AttendanceService` records one `AttendanceRecord` per registration. A second **Mark attended** action is refused. **Mark not attended** removes the check-in.
+
+The attendance page and event details page show:
+
+- total registrations
+- attended count
+- not-yet-attended count
+
+Attendance is restored from session storage with the registration list. Records that no longer match a restored registration are ignored.
+
+## Testing results and known limitations
+
+Final browser testing is recorded in [docs/07-Final-Testing.md](docs/07-Final-Testing.md). The December 27, 2026 review passed event card rendering, two-way binding, routing, invalid ID handling, event and registration validation, duplicate prevention, session continuity, refresh restoration, attendance tracking, statistics, responsive layouts, Release build, and publish.
+
+### Known limitations
+
+- Event, registration, session, and attendance data are educational client-side state for one browser tab.
+- Event catalog edits stay in memory. A full page reload restores the original sample names, dates, and locations.
+- Registering another attendee replaces the session display name and email with the latest registration.
+- `/events?count=500` replaces the in-memory catalog until `/events` is opened without that query, or until the page is reloaded.
+- A host without SPA fallback can return 404 for a direct request to a client route such as `/events`.
+- The session and attendance features are not a secure login or a multi-user administration system.
 
 ## Documentation
 
-- [Event Card](docs/01-Event-Card.md) — Razor components, parameters, `EventCallback`, two-way data binding, and test steps
-- [Routing](docs/02-Routing.md) — Blazor routing, route parameters, programmatic navigation, and invalid ID behavior
-- [Debugging and Optimization](docs/03-Debugging-and-Optimization.md) — Actual problems, fixes, performance measurements, and limitations
-- [Registration](docs/04-Registration.md) — EditForm, validation, model binding, and the registration process
-- [State Management](docs/05-State-Management.md) — Service registration, dependency injection, lifetimes, shared state, and session storage
-- [Attendance Tracker](docs/06-Attendance-Tracker.md) — Attendance model, state changes, duplicate prevention, and test steps
-- [Final Testing](docs/07-Final-Testing.md) — Final QA results, fixes, publish checks, limitations, and unverified scenarios
+- [Event Card](docs/01-Event-Card.md) — component parameters, `EventCallback`, and the original binding stage
+- [Routing](docs/02-Routing.md) — routes, route parameters, and invalid ID behavior
+- [Debugging and Optimization](docs/03-Debugging-and-Optimization.md) — validation, not-found handling, and listing performance
+- [Registration](docs/04-Registration.md) — `EditForm`, model binding, and duplicate checks
+- [State Management](docs/05-State-Management.md) — dependency injection, lifetimes, and session storage
+- [Attendance Tracker](docs/06-Attendance-Tracker.md) — check-in, correction, and participation counts
+- [Final Testing](docs/07-Final-Testing.md) — final QA results, fixes, and unverified scenarios
+- [AI Assistance](docs/AI-Assistance.md) — how AI assistants were used during development
+- [Submission](submission/Submission.md) — repository URL and Coursera grading checklist
+
+`docs/01-Event-Card.md` describes the first Event Card stage. Later validation work moved the editors onto local fields, as described in this README and in `docs/03-Debugging-and-Optimization.md`.
