@@ -1,0 +1,19 @@
+.events-meta {
+    margin-bottom: 1.25rem;
+    color: var(--ee-muted);
+}
+
+.events-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+@media (max-width: 640.98px) {
+    .events-pagination .btn {
+        width: auto;
+        flex: 1 1 8rem;
+    }
+}

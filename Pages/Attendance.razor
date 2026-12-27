@@ -5,14 +5,11 @@
 
 <PageTitle>Attendance tracker</PageTitle>
 
-<h1>Attendance tracker</h1>
+<PageHeader Eyebrow="Participation"
+            Title="Attendance tracker"
+            Description="Select an event to review registered attendees, mark attendance, and correct a check-in if needed. This is a local demonstration feature for the current browser tab." />
 
-<p>
-    Select an event to review registered attendees, mark attendance, and correct a check-in if needed.
-    This is a local demonstration feature for the current browser tab.
-</p>
-
-<div class="mb-3">
+<div class="attendance-toolbar">
     <label class="form-label" for="attendance-event">Event</label>
     <select id="attendance-event"
             class="form-select"
@@ -40,86 +37,90 @@
 }
 else if (selectedEvent is null)
 {
-    <p>Select an event to display its registered attendees.</p>
+    <EmptyState Title="Select an event"
+                Message="Choose an event from the list to display its registered attendees and attendance statistics." />
 }
 else
 {
-    <h2 class="h5">@selectedEvent.Name</h2>
-    <p class="text-muted mb-3">
-        @selectedEvent.Date.ToString("MMMM d, yyyy") · @selectedEvent.Location
-    </p>
-
-    <dl class="row" data-attendance-summary>
-        <dt class="col-sm-4">Total registrations</dt>
-        <dd class="col-sm-8" data-registration-count>@registrationCount</dd>
-
-        <dt class="col-sm-4">Attended</dt>
-        <dd class="col-sm-8" data-attended-count>@attendedCount</dd>
-
-        <dt class="col-sm-4">Not yet attended</dt>
-        <dd class="col-sm-8" data-not-attended-count>@notYetAttendedCount</dd>
-    </dl>
-
-    @if (attendees.Count == 0)
-    {
-        <p>No attendees have registered for this event yet.</p>
-    }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table table-striped align-middle">
-                <thead>
-                    <tr>
-                        <th scope="col">Attendee</th>
-                        <th scope="col">Email</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var attendee in attendees)
-                    {
-                        var participationStatus = AttendanceService.GetParticipationStatus(attendee.Id);
-                        var isAttended = participationStatus == AttendanceStatus.Attended;
-
-                        <tr data-registration-id="@attendee.Id">
-                            <td>@attendee.AttendeeName</td>
-                            <td>@attendee.Email</td>
-                            <td>
-                                <span class="badge text-bg-secondary me-1">Registered</span>
-                                @if (isAttended)
-                                {
-                                    <span class="badge text-bg-success">Attended</span>
-                                }
-                                else
-                                {
-                                    <span class="badge text-bg-warning">Not yet attended</span>
-                                }
-                            </td>
-                            <td>
-                                @if (isAttended)
-                                {
-                                    <button class="btn btn-outline-secondary btn-sm"
-                                            type="button"
-                                            @onclick="() => CorrectAttendanceAsync(attendee.Id)">
-                                        Mark not attended
-                                    </button>
-                                }
-                                else
-                                {
-                                    <button class="btn btn-primary btn-sm"
-                                            type="button"
-                                            @onclick="() => MarkAttendedAsync(attendee.Id)">
-                                        Mark attended
-                                    </button>
-                                }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+    <section class="attendance-panel">
+        <div class="attendance-event-header">
+            <div>
+                <h2>@selectedEvent.Name</h2>
+                <p>@selectedEvent.Date.ToString("MMMM d, yyyy") · @selectedEvent.Location</p>
+            </div>
+            <NavLink class="btn btn-outline-primary btn-sm" href="@($"events/{selectedEvent.Id}")">View event</NavLink>
         </div>
-    }
+
+        <StatGrid AttendanceSummary="true">
+            <StatCard Label="Total registrations" Value="@registrationCount.ToString()" data-registration-count="@registrationCount" />
+            <StatCard Label="Attended" Value="@attendedCount.ToString()" data-attended-count="@attendedCount" />
+            <StatCard Label="Not yet attended" Value="@notYetAttendedCount.ToString()" data-not-attended-count="@notYetAttendedCount" />
+        </StatGrid>
+
+        @if (attendees.Count == 0)
+        {
+            <EmptyState Title="No attendees yet"
+                        Message="No attendees have registered for this event yet."
+                        ActionHref="@($"events/{selectedEvent.Id}/register")"
+                        ActionText="Register an attendee" />
+        }
+        else
+        {
+            <div class="table-responsive attendance-table-wrap" tabindex="0" role="region" aria-label="Registered attendees">
+                <table class="table attendance-table align-middle">
+                    <thead>
+                        <tr>
+                            <th scope="col">Attendee</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var attendee in attendees)
+                        {
+                            var participationStatus = AttendanceService.GetParticipationStatus(attendee.Id);
+                            var isAttended = participationStatus == AttendanceStatus.Attended;
+
+                            <tr data-registration-id="@attendee.Id">
+                                <td data-label="Attendee">@attendee.AttendeeName</td>
+                                <td data-label="Email">@attendee.Email</td>
+                                <td data-label="Status">
+                                    <span class="status-badge status-registered">Registered</span>
+                                    @if (isAttended)
+                                    {
+                                        <span class="status-badge status-attended">Attended</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-badge status-pending">Not yet attended</span>
+                                    }
+                                </td>
+                                <td data-label="Action">
+                                    @if (isAttended)
+                                    {
+                                        <button class="btn btn-outline-secondary btn-sm"
+                                                type="button"
+                                                @onclick="() => CorrectAttendanceAsync(attendee.Id)">
+                                            Mark not attended
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-primary btn-sm"
+                                                type="button"
+                                                @onclick="() => MarkAttendedAsync(attendee.Id)">
+                                            Mark attended
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
 }
 
 @code {

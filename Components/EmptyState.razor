@@ -1,0 +1,22 @@
+<div class="empty-state" role="status">
+    <h2 class="h5">@Title</h2>
+    <p>@Message</p>
+    @if (!string.IsNullOrWhiteSpace(ActionHref) && !string.IsNullOrWhiteSpace(ActionText))
+    {
+        <NavLink class="btn btn-outline-primary" href="@ActionHref">@ActionText</NavLink>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = "Nothing to show yet";
+
+    [Parameter]
+    public string Message { get; set; } = "There is no information available for this view.";
+
+    [Parameter]
+    public string? ActionHref { get; set; }
+
+    [Parameter]
+    public string? ActionText { get; set; }
+}

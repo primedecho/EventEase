@@ -1,0 +1,24 @@
+.stat-card {
+    min-width: 0;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--ee-line);
+    border-radius: 14px;
+    background: var(--ee-surface);
+}
+
+.stat-label {
+    margin: 0 0 0.35rem;
+    color: var(--ee-muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.stat-value {
+    margin: 0;
+    color: var(--ee-ink);
+    font-size: 1.7rem;
+    font-weight: 700;
+    line-height: 1;
+}

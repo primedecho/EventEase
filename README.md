@@ -21,6 +21,7 @@ The application lists fictional corporate and social events with a reusable even
 - Clear the current session from the session panel
 - Select an event and track registered, attended, and not-yet-attended statuses
 - Mark attendance, correct a check-in, and show registration and attendance counts
+- Use a responsive layout with consistent navigation, accessible forms, and clear empty or not-found states
 
 Event, registration, session, and attendance data stay in the current browser tab. The project does not use a database, passwords, user accounts, or extra NuGet packages. The session tracker and attendance tracker are educational client-side features, not secure authentication or a production administration system.
 
@@ -126,6 +127,7 @@ The project is built in separate stages. Each stage is committed and pushed on i
 5. **Registration** — Added the registration model, validated EditForm, in-memory registration service, and updated event displays.
 6. **State management** — Added shared session state, browser session storage, and session clearing.
 7. **Attendance tracker** — Added local attendance tracking, status display, and participation counts.
+8. **Interface polish** — Refined layout, navigation, event cards, forms, statistics, and responsive states.
 
 ## Documentation
 

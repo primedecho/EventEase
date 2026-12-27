@@ -1,17 +1,31 @@
 ﻿@inherits LayoutComponentBase
+
+<a class="skip-link" href="#main-content" @onclick="SkipToMainAsync">Skip to main content</a>
+
 <div class="page">
     <div class="sidebar">
         <NavMenu />
     </div>
 
-    <main>
+    <main id="main-content" tabindex="-1" @ref="mainContent">
         <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+            <p class="top-row-label mb-0">Local event workspace</p>
         </div>
 
         <article class="content px-4">
-            <SessionPanel />
-            @Body
+            <div class="page-shell">
+                <SessionPanel />
+                @Body
+            </div>
         </article>
     </main>
 </div>
+
+@code {
+    private ElementReference mainContent;
+
+    private async Task SkipToMainAsync()
+    {
+        await mainContent.FocusAsync();
+    }
+}

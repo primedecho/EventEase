@@ -1,0 +1,41 @@
+.home-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.home-card {
+    padding: 1.2rem;
+    border: 1px solid var(--ee-line);
+    border-radius: 16px;
+    background: var(--ee-surface);
+    box-shadow: var(--ee-shadow);
+}
+
+.home-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    margin-bottom: 0.75rem;
+    border-radius: 999px;
+    background: var(--ee-brand-soft);
+    color: var(--ee-brand);
+    font-weight: 700;
+}
+
+.home-card h2 {
+    margin-bottom: 0.5rem;
+    font-size: 1.15rem;
+}
+
+.home-card p {
+    color: var(--ee-muted);
+}
+
+@media (max-width: 900px) {
+    .home-grid {
+        grid-template-columns: 1fr;
+    }
+}

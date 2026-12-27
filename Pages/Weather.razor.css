@@ -1,0 +1,7 @@
+.sample-panel {
+    padding: 1.25rem;
+    border: 1px solid var(--ee-line);
+    border-radius: 18px;
+    background: var(--ee-surface);
+    box-shadow: var(--ee-shadow);
+}

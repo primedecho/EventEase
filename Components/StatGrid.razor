@@ -1,0 +1,11 @@
+<div class="stat-grid" data-attendance-summary="@AttendanceSummary">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter]
+    public bool AttendanceSummary { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

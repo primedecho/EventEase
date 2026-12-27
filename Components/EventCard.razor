@@ -1,71 +1,97 @@
 @* Reusable card that displays one event and validates editable fields. *@
 @inject RegistrationService RegistrationService
+@inject AttendanceService AttendanceService
 
-<div class="event-card card h-100 shadow-sm">
-    <div class="card-body">
-        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-            <h2 class="h5 card-title mb-0">@Event.Name</h2>
-            <span class="badge text-bg-secondary">ID @Event.Id</span>
+<article class="event-card">
+    <div class="event-card-body">
+        <div class="event-card-header">
+            <h2 class="event-card-title">@Event.Name</h2>
+            <span class="event-id">ID @Event.Id</span>
         </div>
 
-        <p class="card-text mb-1"><strong>Date:</strong> @Event.Date.ToString("MMMM d, yyyy")</p>
-        <p class="card-text mb-1"><strong>Location:</strong> @Event.Location</p>
-        <p class="card-text mb-1"><strong>Registered attendees:</strong> @registrationCount</p>
-        <p class="card-text">@Event.Description</p>
+        <dl class="event-meta">
+            <div>
+                <dt>Date</dt>
+                <dd>@Event.Date.ToString("MMMM d, yyyy")</dd>
+            </div>
+            <div>
+                <dt>Location</dt>
+                <dd>@Event.Location</dd>
+            </div>
+            <div>
+                <dt>Registered</dt>
+                <dd>@registrationCount</dd>
+            </div>
+            <div>
+                <dt>Attended</dt>
+                <dd>@attendanceCount</dd>
+            </div>
+        </dl>
 
-        <p class="mb-3">
-            <NavLink class="btn btn-outline-primary btn-sm" href="@($"events/{Event.Id}")">
+        <p class="event-description">@Event.Description</p>
+
+        <div class="event-card-actions">
+            <NavLink class="btn btn-primary btn-sm" href="@($"events/{Event.Id}")">
                 View details
             </NavLink>
-        </p>
-
-        <hr />
-
-        <p class="small text-muted mb-3">
-            Edit the fields below. Valid changes update this event immediately.
-            Invalid values stay in the editor and are not saved to the event.
-        </p>
-
-        <div class="mb-3">
-            <label class="form-label" for="@($"event-name-{Event.Id}")">Event name</label>
-            <input id="@($"event-name-{Event.Id}")"
-                   class="form-control @(nameError is null ? null : "is-invalid")"
-                   @bind="editName"
-                   @bind:event="oninput"
-                   @bind:after="OnNameChangedAsync" />
-            @if (nameError is not null)
-            {
-                <div class="invalid-feedback d-block">@nameError</div>
-            }
+            <NavLink class="btn btn-outline-primary btn-sm" href="@($"events/{Event.Id}/register")">
+                Register
+            </NavLink>
         </div>
 
-        <div class="mb-3">
-            <label class="form-label" for="@($"event-date-{Event.Id}")">Event date</label>
-            <InputDate TValue="DateTime?"
-                       id="@($"event-date-{Event.Id}")"
-                       class="@($"form-control {(dateError is null ? string.Empty : "is-invalid")}")"
-                       @bind-Value="editDate"
-                       @bind-Value:after="OnDateChangedAsync" />
-            @if (dateError is not null)
-            {
-                <div class="invalid-feedback d-block">@dateError</div>
-            }
-        </div>
+        <section class="event-editor" aria-labelledby="@($"event-editor-{Event.Id}")">
+            <h3 id="@($"event-editor-{Event.Id}")" class="event-editor-title">Edit event</h3>
+            <p class="event-editor-help">
+                Valid changes update this event immediately.
+                Invalid values stay in the editor and are not saved to the event.
+            </p>
 
-        <div class="mb-0">
-            <label class="form-label" for="@($"event-location-{Event.Id}")">Location</label>
-            <input id="@($"event-location-{Event.Id}")"
-                   class="form-control @(locationError is null ? null : "is-invalid")"
-                   @bind="editLocation"
-                   @bind:event="oninput"
-                   @bind:after="OnLocationChangedAsync" />
-            @if (locationError is not null)
-            {
-                <div class="invalid-feedback d-block">@locationError</div>
-            }
-        </div>
+            <div class="mb-3">
+                <label class="form-label" for="@($"event-name-{Event.Id}")">Event name</label>
+                <input id="@($"event-name-{Event.Id}")"
+                       class="form-control @(nameError is null ? null : "is-invalid")"
+                       aria-invalid="@(nameError is not null)"
+                       aria-describedby="@(nameError is null ? null : $"event-name-error-{Event.Id}")"
+                       @bind="editName"
+                       @bind:event="oninput"
+                       @bind:after="OnNameChangedAsync" />
+                @if (nameError is not null)
+                {
+                    <div id="@($"event-name-error-{Event.Id}")" class="invalid-feedback d-block">@nameError</div>
+                }
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="@($"event-date-{Event.Id}")">Event date</label>
+                <InputDate TValue="DateTime?"
+                           id="@($"event-date-{Event.Id}")"
+                           class="@($"form-control {(dateError is null ? string.Empty : "is-invalid")}")"
+                           aria-invalid="@(dateError is not null)"
+                           @bind-Value="editDate"
+                           @bind-Value:after="OnDateChangedAsync" />
+                @if (dateError is not null)
+                {
+                    <div class="invalid-feedback d-block">@dateError</div>
+                }
+            </div>
+
+            <div class="mb-0">
+                <label class="form-label" for="@($"event-location-{Event.Id}")">Location</label>
+                <input id="@($"event-location-{Event.Id}")"
+                       class="form-control @(locationError is null ? null : "is-invalid")"
+                       aria-invalid="@(locationError is not null)"
+                       aria-describedby="@(locationError is null ? null : $"event-location-error-{Event.Id}")"
+                       @bind="editLocation"
+                       @bind:event="oninput"
+                       @bind:after="OnLocationChangedAsync" />
+                @if (locationError is not null)
+                {
+                    <div id="@($"event-location-error-{Event.Id}")" class="invalid-feedback d-block">@locationError</div>
+                }
+            </div>
+        </section>
     </div>
-</div>
+</article>
 
 @code {
     /// <summary>
@@ -82,6 +108,7 @@
 
     private int loadedEventId;
     private int registrationCount;
+    private int attendanceCount;
     private string editName = string.Empty;
     private DateTime? editDate;
     private string editLocation = string.Empty;
@@ -92,6 +119,7 @@
     private bool dirty = true;
     private int renderedId;
     private int renderedRegistrationCount = -1;
+    private int renderedAttendanceCount = -1;
     private string renderedName = string.Empty;
     private DateTime renderedDate;
     private string renderedLocation = string.Empty;
@@ -105,6 +133,7 @@
     protected override void OnParametersSet()
     {
         registrationCount = RegistrationService.GetRegistrationCount(Event.Id);
+        attendanceCount = AttendanceService.GetAttendanceCount(Event.Id);
 
         if (loadedEventId != Event.Id)
         {
@@ -127,6 +156,7 @@
             || Event.Date != renderedDate
             || Event.Location != renderedLocation
             || registrationCount != renderedRegistrationCount
+            || attendanceCount != renderedAttendanceCount
             || editName != renderedEditName
             || editDate != renderedEditDate
             || editLocation != renderedEditLocation
@@ -140,6 +170,7 @@
         dirty = false;
         renderedId = Event.Id;
         renderedRegistrationCount = registrationCount;
+        renderedAttendanceCount = attendanceCount;
         renderedName = Event.Name;
         renderedDate = Event.Date;
         renderedLocation = Event.Location;

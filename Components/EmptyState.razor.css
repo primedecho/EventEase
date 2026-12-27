@@ -1,0 +1,20 @@
+.empty-state {
+    padding: 1.5rem;
+    border: 1px dashed #c5d2e0;
+    border-radius: 16px;
+    background: #f8fbfe;
+    text-align: left;
+}
+
+.empty-state h2 {
+    margin-bottom: 0.4rem;
+}
+
+.empty-state p {
+    margin-bottom: 1rem;
+    color: var(--ee-muted);
+}
+
+.empty-state p:last-child {
+    margin-bottom: 0;
+}

@@ -1,0 +1,25 @@
+.not-found-panel {
+    padding: 1.5rem;
+    border: 1px solid #f0d2a8;
+    border-radius: 16px;
+    background: #fff8ee;
+}
+
+.not-found-kicker {
+    margin-bottom: 0.35rem;
+    color: var(--ee-accent);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.not-found-panel p {
+    color: var(--ee-muted);
+}
+
+.page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}

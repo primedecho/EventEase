@@ -1,12 +1,12 @@
-<div class="alert alert-warning" role="alert">
+<section class="not-found-panel" role="alert">
+    <p class="not-found-kicker">Not found</p>
     <h1>@Title</h1>
     <p>@Message</p>
-    <p class="mb-0">
-        <NavLink href="">Home</NavLink>
-        <span class="mx-2">|</span>
-        <NavLink href="events">Back to events</NavLink>
-    </p>
-</div>
+    <div class="page-actions">
+        <NavLink class="btn btn-primary" href="">Home</NavLink>
+        <NavLink class="btn btn-outline-primary" href="events">Back to events</NavLink>
+    </div>
+</section>
 
 @code {
     [Parameter]

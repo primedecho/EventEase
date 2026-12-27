@@ -1,0 +1,15 @@
+<div class="stat-card">
+    <p class="stat-label">@Label</p>
+    <p class="stat-value" @attributes="AdditionalAttributes">@Value</p>
+</div>
+
+@code {
+    [Parameter]
+    public string Label { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Value { get; set; } = "0";
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+}

@@ -2,11 +2,14 @@
 
 <PageTitle>Counter</PageTitle>
 
-<h1>Counter</h1>
+<PageHeader Eyebrow="Sample"
+            Title="Counter"
+            Description="This sample page is kept from the Blazor template and remains available from the navigation menu." />
 
-<p role="status">Current count: @currentCount</p>
-
-<button class="btn btn-primary" @onclick="IncrementCount">Click me</button>
+<section class="sample-panel">
+    <p role="status">Current count: @currentCount</p>
+    <button class="btn btn-primary" type="button" @onclick="IncrementCount">Click me</button>
+</section>
 
 @code {
     private int currentCount = 0;

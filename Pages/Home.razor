@@ -2,16 +2,32 @@
 
 <PageTitle>Home</PageTitle>
 
-<h1>EventEase</h1>
+<PageHeader Eyebrow="EventEase"
+            Title="Plan, register, and track attendance"
+            Description="Browse corporate and social events, register with a validated form, and follow participation for this browser tab.">
+    <div class="page-actions">
+        <NavLink class="btn btn-primary" href="events">View events</NavLink>
+        <NavLink class="btn btn-outline-primary" href="attendance">Track attendance</NavLink>
+    </div>
+</PageHeader>
 
-<p>
-    EventEase is a Blazor WebAssembly application for browsing corporate and social events.
-    Use the event list to open details for a selected event, then register with a validated form.
-    The session panel above tracks this browser tab and restores that state after a refresh.
-    Attendance tracking is available from the navigation menu after attendees register.
-</p>
-
-<p>
-    <NavLink class="btn btn-primary me-2" href="events">View events</NavLink>
-    <NavLink class="btn btn-outline-primary" href="attendance">Track attendance</NavLink>
-</p>
+<section class="home-grid" aria-label="EventEase workflow">
+    <article class="home-card">
+        <p class="home-step">1</p>
+        <h2>Browse events</h2>
+        <p>Open the catalog, review dates and locations, and edit event details with validation.</p>
+        <NavLink href="events">Go to events</NavLink>
+    </article>
+    <article class="home-card">
+        <p class="home-step">2</p>
+        <h2>Register attendees</h2>
+        <p>Use the registration form to save a name and email, with clear validation and success feedback.</p>
+        <NavLink href="events">Start from an event</NavLink>
+    </article>
+    <article class="home-card">
+        <p class="home-step">3</p>
+        <h2>Track attendance</h2>
+        <p>Select an event, mark attendees present, correct a check-in, and review participation counts.</p>
+        <NavLink href="attendance">Open attendance</NavLink>
+    </article>
+</section>

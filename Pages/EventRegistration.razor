@@ -12,86 +12,111 @@
 }
 else
 {
-    <p class="mb-2">
+    <p class="breadcrumb-nav">
         <NavLink href="@($"events/{selectedEvent.Id}")">Back to event details</NavLink>
-        <span class="mx-2">|</span>
+        <span class="mx-2" aria-hidden="true">|</span>
         <NavLink href="events">Back to events</NavLink>
     </p>
 
-    <h1>Event registration</h1>
+    <PageHeader Eyebrow="Registration"
+                Title="Event registration"
+                Description="Enter the attendee name and email address. Required fields are marked, and invalid values are explained before the registration is saved." />
 
-    <h2 class="h5">Selected event</h2>
-    <dl class="row">
-        <dt class="col-sm-3">Event ID</dt>
-        <dd class="col-sm-9">@selectedEvent.Id</dd>
+    <div class="registration-layout">
+        <section class="registration-summary" aria-labelledby="selected-event-heading">
+            <h2 id="selected-event-heading" class="h5">Selected event</h2>
+            <dl class="detail-meta">
+                <div>
+                    <dt>Event name</dt>
+                    <dd>@selectedEvent.Name</dd>
+                </div>
+                <div>
+                    <dt>Date</dt>
+                    <dd>@selectedEvent.Date.ToString("MMMM d, yyyy")</dd>
+                </div>
+                <div>
+                    <dt>Location</dt>
+                    <dd>@selectedEvent.Location</dd>
+                </div>
+                <div>
+                    <dt>Registered attendees</dt>
+                    <dd>@eventRegistrations.Count</dd>
+                </div>
+            </dl>
+        </section>
 
-        <dt class="col-sm-3">Event name</dt>
-        <dd class="col-sm-9">@selectedEvent.Name</dd>
+        <section class="registration-form-panel" aria-labelledby="registration-form-heading">
+            <h2 id="registration-form-heading" class="h5">Attendee details</h2>
 
-        <dt class="col-sm-3">Date</dt>
-        <dd class="col-sm-9">@selectedEvent.Date.ToString("MMMM d, yyyy")</dd>
-
-        <dt class="col-sm-3">Location</dt>
-        <dd class="col-sm-9">@selectedEvent.Location</dd>
-
-        <dt class="col-sm-3">Registered attendees</dt>
-        <dd class="col-sm-9">@eventRegistrations.Count</dd>
-    </dl>
-
-    @if (UserSessionService.IsRegisteredForEvent(Id))
-    {
-        <div class="alert alert-info" role="status">
-            This session is already registered for @selectedEvent.Name.
-        </div>
-    }
-
-    @if (!string.IsNullOrWhiteSpace(successMessage))
-    {
-        <div class="alert alert-success" role="status">@successMessage</div>
-    }
-
-    @if (!string.IsNullOrWhiteSpace(errorMessage))
-    {
-        <div class="alert alert-danger" role="alert">@errorMessage</div>
-    }
-
-    <EditForm Model="registration" OnValidSubmit="HandleValidSubmitAsync" OnInvalidSubmit="HandleInvalidSubmit">
-        <DataAnnotationsValidator />
-
-        <div class="mb-3">
-            <label class="form-label" for="attendee-name">Attendee name</label>
-            <InputText id="attendee-name" class="form-control" @bind-Value="registration.AttendeeName" />
-            <ValidationMessage For="@(() => registration.AttendeeName)" />
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label" for="attendee-email">Email address</label>
-            <InputText id="attendee-email" class="form-control" @bind-Value="registration.Email" />
-            <ValidationMessage For="@(() => registration.Email)" />
-        </div>
-
-        <button class="btn btn-primary" type="submit">Register</button>
-    </EditForm>
-
-    <h2 class="h5 mt-4">Current registrations</h2>
-    @if (eventRegistrations.Count == 0)
-    {
-        <p>No attendees have registered for this event yet.</p>
-    }
-    else
-    {
-        <ul>
-            @foreach (var eventRegistration in eventRegistrations)
+            @if (UserSessionService.IsRegisteredForEvent(Id))
             {
-                <li>
-                    @eventRegistration.AttendeeName
-                    (@eventRegistration.Email)
-                    — registered @eventRegistration.RegistrationDate.ToString("MMMM d, yyyy h:mm tt")
-                    — registration ID @eventRegistration.Id
-                </li>
+                <div class="alert alert-info" role="status">
+                    This session is already registered for @selectedEvent.Name.
+                </div>
             }
-        </ul>
-    }
+
+            @if (!string.IsNullOrWhiteSpace(successMessage))
+            {
+                <div class="alert alert-success" role="status">@successMessage</div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(errorMessage))
+            {
+                <div class="alert alert-danger" role="alert">@errorMessage</div>
+            }
+
+            <EditForm Model="registration" OnValidSubmit="HandleValidSubmitAsync" OnInvalidSubmit="HandleInvalidSubmit">
+                <DataAnnotationsValidator />
+
+                <div class="mb-3">
+                    <label class="form-label" for="attendee-name">Attendee name <span class="required-mark" aria-hidden="true">*</span></label>
+                    <InputText id="attendee-name"
+                               class="form-control"
+                               autocomplete="name"
+                               aria-required="true"
+                               @bind-Value="registration.AttendeeName" />
+                    <ValidationMessage For="@(() => registration.AttendeeName)" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="attendee-email">Email address <span class="required-mark" aria-hidden="true">*</span></label>
+                    <InputText id="attendee-email"
+                               class="form-control"
+                               type="email"
+                               autocomplete="email"
+                               aria-required="true"
+                               @bind-Value="registration.Email" />
+                    <ValidationMessage For="@(() => registration.Email)" />
+                </div>
+
+                <button class="btn btn-primary" type="submit">Register</button>
+            </EditForm>
+        </section>
+    </div>
+
+    <section class="registration-list" aria-labelledby="current-registrations-heading">
+        <h2 id="current-registrations-heading" class="h5">Current registrations</h2>
+        @if (eventRegistrations.Count == 0)
+        {
+            <EmptyState Title="No registrations yet"
+                        Message="No attendees have registered for this event yet." />
+        }
+        else
+        {
+            <ul class="attendee-list">
+                @foreach (var eventRegistration in eventRegistrations)
+                {
+                    <li>
+                        <div>
+                            <strong>@eventRegistration.AttendeeName</strong>
+                            <span>@eventRegistration.Email</span>
+                        </div>
+                        <span>Registered @eventRegistration.RegistrationDate.ToString("MMMM d, yyyy h:mm tt") · ID @eventRegistration.Id</span>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
 }
 
 @code {

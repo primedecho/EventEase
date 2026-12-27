@@ -3,7 +3,7 @@
 @inject RegistrationService RegistrationService
 @inject AttendanceService AttendanceService
 
-<div class="session-panel border rounded p-3 mb-3" data-session-panel>
+<section class="session-panel" data-session-panel aria-live="polite">
     @if (!initialized)
     {
         <p class="mb-0 text-muted">Loading session state...</p>
@@ -11,18 +11,19 @@
     else if (!UserSessionService.Current.HasUser)
     {
         <p class="mb-0">
-            No active session. Register for an event to start tracking this browser tab.
+            <strong>No active session.</strong>
+            Register for an event to start tracking this browser tab.
             This is educational client-side state, not a signed-in account.
         </p>
     }
     else
     {
-        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div class="session-panel-body">
             <div>
+                <p class="session-kicker mb-1">Current session</p>
                 <p class="mb-1">
-                    <strong>Current session:</strong>
-                    @UserSessionService.Current.DisplayName
-                    (@UserSessionService.Current.Email)
+                    <strong>@UserSessionService.Current.DisplayName</strong>
+                    <span class="text-muted">(@UserSessionService.Current.Email)</span>
                 </p>
                 <p class="mb-0">
                     <strong>Registered events:</strong>
@@ -34,7 +35,7 @@
             </button>
         </div>
     }
-</div>
+</section>
 
 @code {
     private bool initialized;

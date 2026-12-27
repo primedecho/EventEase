@@ -1,0 +1,22 @@
+.page-header {
+    margin-bottom: 1.5rem;
+}
+
+.page-eyebrow {
+    margin: 0 0 0.35rem;
+    color: var(--ee-brand);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.page-description {
+    max-width: 46rem;
+    margin: 0;
+    color: var(--ee-muted);
+}
+
+.page-header-extra {
+    margin-top: 1rem;
+}

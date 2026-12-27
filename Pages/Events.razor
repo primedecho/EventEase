@@ -3,19 +3,15 @@
 @using EventEase.Data
 @using EventEase.Models
 @inject RegistrationService RegistrationService
+@inject AttendanceService AttendanceService
 
 <PageTitle>Events</PageTitle>
 
-<h1>Events</h1>
+<PageHeader Eyebrow="Catalog"
+            Title="Events"
+            Description="Browse upcoming events, open details, register attendees, and edit name, date, or location. Valid edits update the event immediately." />
 
-<p>
-    This page keeps a simple in-memory list of corporate and social events.
-    Each event is rendered with the reusable <code>EventCard</code> component.
-    Open a card to view event details. Name, date, and location use two-way data binding
-    and are validated before they update the event.
-</p>
-
-<p class="text-muted">
+<p class="events-meta">
     Showing @firstItemNumber-@lastItemNumber of @events.Count events.
     Performance test dataset: <a href="events?count=500"><code>/events?count=500</code></a>.
 </p>
@@ -31,21 +27,31 @@
     </div>
 }
 
-<div class="row g-4" data-total-events="@events.Count" data-rendered-cards="@visibleEvents.Count">
-    @foreach (var eventItem in visibleEvents)
-    {
-        <div @key="eventItem.Id" class="col-12 col-lg-6">
-            <EventCard Event="eventItem" EventChanged="HandleEventChanged" />
-        </div>
-    }
-</div>
+@if (events.Count == 0)
+{
+    <EmptyState Title="No events available"
+                Message="There are no events in the catalog right now."
+                ActionHref=""
+                ActionText="Return home" />
+}
+else
+{
+    <div class="row g-4" data-total-events="@events.Count" data-rendered-cards="@visibleEvents.Count">
+        @foreach (var eventItem in visibleEvents)
+        {
+            <div @key="eventItem.Id" class="col-12 col-lg-6">
+                <EventCard Event="eventItem" EventChanged="HandleEventChanged" />
+            </div>
+        }
+    </div>
+}
 
 @if (totalPages > 1)
 {
-    <nav class="d-flex align-items-center gap-2 mt-4" aria-label="Event pages">
-        <button class="btn btn-outline-primary" disabled="@(currentPage == 1)" @onclick="GoToPreviousPage">Previous</button>
+    <nav class="events-pagination" aria-label="Event pages">
+        <button class="btn btn-outline-primary" type="button" disabled="@(currentPage == 1)" @onclick="GoToPreviousPage">Previous</button>
         <span>Page @currentPage of @totalPages</span>
-        <button class="btn btn-outline-primary" disabled="@(currentPage == totalPages)" @onclick="GoToNextPage">Next</button>
+        <button class="btn btn-outline-primary" type="button" disabled="@(currentPage == totalPages)" @onclick="GoToNextPage">Next</button>
     </nav>
 }
 
@@ -73,7 +79,8 @@
 
     protected override void OnInitialized()
     {
-        RegistrationService.OnChange += HandleRegistrationStateChanged;
+        RegistrationService.OnChange += HandleSharedStateChanged;
+        AttendanceService.OnChange += HandleSharedStateChanged;
     }
 
     protected override void OnParametersSet()
@@ -145,13 +152,14 @@
         renderedEventCount = events.Count;
     }
 
-    private void HandleRegistrationStateChanged()
+    private void HandleSharedStateChanged()
     {
         _ = InvokeAsync(StateHasChanged);
     }
 
     public void Dispose()
     {
-        RegistrationService.OnChange -= HandleRegistrationStateChanged;
+        RegistrationService.OnChange -= HandleSharedStateChanged;
+        AttendanceService.OnChange -= HandleSharedStateChanged;
     }
 }

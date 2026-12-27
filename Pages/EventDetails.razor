@@ -14,52 +14,65 @@
 }
 else
 {
-    <p class="mb-2">
+    <p class="breadcrumb-nav">
         <NavLink href="events">Back to events</NavLink>
     </p>
 
-    <h1>@selectedEvent.Name</h1>
+    <PageHeader Eyebrow="@($"Event ID {selectedEvent.Id}")"
+                Title="@selectedEvent.Name"
+                Description="@selectedEvent.Description" />
 
-    <dl class="row">
-        <dt class="col-sm-3">Event ID</dt>
-        <dd class="col-sm-9">@selectedEvent.Id</dd>
+    <section class="detail-panel">
+        <dl class="detail-meta">
+            <div>
+                <dt>Date</dt>
+                <dd>@selectedEvent.Date.ToString("MMMM d, yyyy")</dd>
+            </div>
+            <div>
+                <dt>Location</dt>
+                <dd>@selectedEvent.Location</dd>
+            </div>
+        </dl>
 
-        <dt class="col-sm-3">Date</dt>
-        <dd class="col-sm-9">@selectedEvent.Date.ToString("MMMM d, yyyy")</dd>
+        <StatGrid>
+            <StatCard Label="Registered" Value="@registrationCount.ToString()" />
+            <StatCard Label="Attended" Value="@attendanceCount.ToString()" />
+            <StatCard Label="Not yet attended" Value="@Math.Max(0, registrationCount - attendanceCount).ToString()" />
+        </StatGrid>
 
-        <dt class="col-sm-3">Location</dt>
-        <dd class="col-sm-9">@selectedEvent.Location</dd>
+        @if (UserSessionService.IsRegisteredForEvent(Id))
+        {
+            <div class="alert alert-info" role="status">
+                This session is registered for this event.
+            </div>
+        }
 
-        <dt class="col-sm-3">Description</dt>
-        <dd class="col-sm-9">@selectedEvent.Description</dd>
-
-        <dt class="col-sm-3">Registered attendees</dt>
-        <dd class="col-sm-9">@registrationCount</dd>
-
-        <dt class="col-sm-3">Attended</dt>
-        <dd class="col-sm-9">@attendanceCount</dd>
-    </dl>
-
-    @if (UserSessionService.IsRegisteredForEvent(Id))
-    {
-        <div class="alert alert-info" role="status">
-            This session is registered for this event.
-        </div>
-    }
-
-    @if (eventRegistrations.Count > 0)
-    {
         <h2 class="h5">Attendees</h2>
-        <ul>
-            @foreach (var eventRegistration in eventRegistrations)
-            {
-                <li>@eventRegistration.AttendeeName (@eventRegistration.Email)</li>
-            }
-        </ul>
-    }
+        @if (eventRegistrations.Count == 0)
+        {
+            <EmptyState Title="No attendees yet"
+                        Message="No one has registered for this event. Register the first attendee to get started."
+                        ActionHref="@($"events/{Id}/register")"
+                        ActionText="Register for this event" />
+        }
+        else
+        {
+            <ul class="attendee-list">
+                @foreach (var eventRegistration in eventRegistrations)
+                {
+                    <li>
+                        <strong>@eventRegistration.AttendeeName</strong>
+                        <span>@eventRegistration.Email</span>
+                    </li>
+                }
+            </ul>
+        }
 
-    <button class="btn btn-primary me-2" @onclick="GoToRegistration">Register for this event</button>
-    <NavLink class="btn btn-outline-primary" href="@($"attendance?eventId={Id}")">Track attendance</NavLink>
+        <div class="page-actions">
+            <button class="btn btn-primary" type="button" @onclick="GoToRegistration">Register for this event</button>
+            <NavLink class="btn btn-outline-primary" href="@($"attendance?eventId={Id}")">Track attendance</NavLink>
+        </div>
+    </section>
 }
 
 @code {
