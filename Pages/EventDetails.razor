@@ -1,5 +1,6 @@
 @page "/events/{Id:int}"
 @inject NavigationManager Navigation
+@inject RegistrationService RegistrationService
 
 <PageTitle>@(selectedEvent?.Name ?? "Event not found")</PageTitle>
 
@@ -28,7 +29,21 @@ else
 
         <dt class="col-sm-3">Description</dt>
         <dd class="col-sm-9">@selectedEvent.Description</dd>
+
+        <dt class="col-sm-3">Registered attendees</dt>
+        <dd class="col-sm-9">@registrationCount</dd>
     </dl>
+
+    @if (eventRegistrations.Count > 0)
+    {
+        <h2 class="h5">Attendees</h2>
+        <ul>
+            @foreach (var eventRegistration in eventRegistrations)
+            {
+                <li>@eventRegistration.AttendeeName (@eventRegistration.Email)</li>
+            }
+        </ul>
+    }
 
     <button class="btn btn-primary" @onclick="GoToRegistration">Register for this event</button>
 }
@@ -38,10 +53,16 @@ else
     public int Id { get; set; }
 
     private Event? selectedEvent;
+    private List<Registration> eventRegistrations = [];
+    private int registrationCount;
 
     protected override void OnParametersSet()
     {
         selectedEvent = Id > 0 ? EventCatalog.GetEventById(Id) : null;
+        eventRegistrations = selectedEvent is null
+            ? []
+            : RegistrationService.GetRegistrationsForEvent(Id).ToList();
+        registrationCount = eventRegistrations.Count;
     }
 
     private void GoToRegistration()

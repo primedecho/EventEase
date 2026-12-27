@@ -1,4 +1,5 @@
 @page "/events/{Id:int}/register"
+@inject RegistrationService RegistrationService
 
 <PageTitle>@(selectedEvent is null ? "Event not found" : "Event registration")</PageTitle>
 
@@ -17,10 +18,7 @@ else
 
     <h1>Event registration</h1>
 
-    <div class="alert alert-secondary" role="status">
-        Registration is not available yet. This placeholder identifies the selected event.
-    </div>
-
+    <h2 class="h5">Selected event</h2>
     <dl class="row">
         <dt class="col-sm-3">Event ID</dt>
         <dd class="col-sm-9">@selectedEvent.Id</dd>
@@ -33,7 +31,58 @@ else
 
         <dt class="col-sm-3">Location</dt>
         <dd class="col-sm-9">@selectedEvent.Location</dd>
+
+        <dt class="col-sm-3">Registered attendees</dt>
+        <dd class="col-sm-9">@eventRegistrations.Count</dd>
     </dl>
+
+    @if (!string.IsNullOrWhiteSpace(successMessage))
+    {
+        <div class="alert alert-success" role="status">@successMessage</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger" role="alert">@errorMessage</div>
+    }
+
+    <EditForm Model="registration" OnValidSubmit="HandleValidSubmit" OnInvalidSubmit="HandleInvalidSubmit">
+        <DataAnnotationsValidator />
+
+        <div class="mb-3">
+            <label class="form-label" for="attendee-name">Attendee name</label>
+            <InputText id="attendee-name" class="form-control" @bind-Value="registration.AttendeeName" />
+            <ValidationMessage For="@(() => registration.AttendeeName)" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="attendee-email">Email address</label>
+            <InputText id="attendee-email" class="form-control" @bind-Value="registration.Email" />
+            <ValidationMessage For="@(() => registration.Email)" />
+        </div>
+
+        <button class="btn btn-primary" type="submit">Register</button>
+    </EditForm>
+
+    <h2 class="h5 mt-4">Current registrations</h2>
+    @if (eventRegistrations.Count == 0)
+    {
+        <p>No attendees have registered for this event yet.</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var eventRegistration in eventRegistrations)
+            {
+                <li>
+                    @eventRegistration.AttendeeName
+                    (@eventRegistration.Email)
+                    — registered @eventRegistration.RegistrationDate.ToString("MMMM d, yyyy h:mm tt")
+                    — registration ID @eventRegistration.Id
+                </li>
+            }
+        </ul>
+    }
 }
 
 @code {
@@ -41,9 +90,68 @@ else
     public int Id { get; set; }
 
     private Event? selectedEvent;
+    private Registration registration = new();
+    private List<Registration> eventRegistrations = [];
+    private string? successMessage;
+    private string? errorMessage;
+    private int loadedEventId;
 
     protected override void OnParametersSet()
     {
         selectedEvent = Id > 0 ? EventCatalog.GetEventById(Id) : null;
+
+        if (selectedEvent is null)
+        {
+            return;
+        }
+
+        if (loadedEventId != selectedEvent.Id)
+        {
+            loadedEventId = selectedEvent.Id;
+            ResetForm();
+            successMessage = null;
+            errorMessage = null;
+        }
+
+        RefreshEventRegistrations();
+    }
+
+    private void HandleValidSubmit()
+    {
+        errorMessage = null;
+        successMessage = null;
+        registration.EventId = Id;
+
+        var result = RegistrationService.Register(registration);
+        if (!result.Succeeded || result.Registration is null)
+        {
+            errorMessage = result.ErrorMessage ?? "The registration could not be saved.";
+            return;
+        }
+
+        RefreshEventRegistrations();
+        successMessage =
+            $"Registration successful. {result.Registration.AttendeeName} is registered for {selectedEvent?.Name} " +
+            $"with registration ID {result.Registration.Id}.";
+        ResetForm();
+    }
+
+    private void HandleInvalidSubmit()
+    {
+        successMessage = null;
+        errorMessage = "The registration was not submitted. Correct the highlighted fields and try again.";
+    }
+
+    private void RefreshEventRegistrations()
+    {
+        eventRegistrations = RegistrationService.GetRegistrationsForEvent(Id).ToList();
+    }
+
+    private void ResetForm()
+    {
+        registration = new Registration
+        {
+            EventId = Id
+        };
     }
 }

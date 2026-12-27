@@ -1,4 +1,5 @@
 @* Reusable card that displays one event and validates editable fields. *@
+@inject RegistrationService RegistrationService
 
 <div class="event-card card h-100 shadow-sm">
     <div class="card-body">
@@ -9,6 +10,7 @@
 
         <p class="card-text mb-1"><strong>Date:</strong> @Event.Date.ToString("MMMM d, yyyy")</p>
         <p class="card-text mb-1"><strong>Location:</strong> @Event.Location</p>
+        <p class="card-text mb-1"><strong>Registered attendees:</strong> @registrationCount</p>
         <p class="card-text">@Event.Description</p>
 
         <p class="mb-3">
@@ -79,6 +81,7 @@
     public EventCallback<Event> EventChanged { get; set; }
 
     private int loadedEventId;
+    private int registrationCount;
     private string editName = string.Empty;
     private DateTime? editDate;
     private string editLocation = string.Empty;
@@ -88,6 +91,7 @@
 
     private bool dirty = true;
     private int renderedId;
+    private int renderedRegistrationCount = -1;
     private string renderedName = string.Empty;
     private DateTime renderedDate;
     private string renderedLocation = string.Empty;
@@ -100,6 +104,8 @@
 
     protected override void OnParametersSet()
     {
+        registrationCount = RegistrationService.GetRegistrationCount(Event.Id);
+
         if (loadedEventId != Event.Id)
         {
             loadedEventId = Event.Id;
@@ -120,6 +126,7 @@
             || Event.Name != renderedName
             || Event.Date != renderedDate
             || Event.Location != renderedLocation
+            || registrationCount != renderedRegistrationCount
             || editName != renderedEditName
             || editDate != renderedEditDate
             || editLocation != renderedEditLocation
@@ -132,6 +139,7 @@
     {
         dirty = false;
         renderedId = Event.Id;
+        renderedRegistrationCount = registrationCount;
         renderedName = Event.Name;
         renderedDate = Event.Date;
         renderedLocation = Event.Location;
