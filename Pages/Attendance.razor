@@ -140,13 +140,14 @@ else
 
     protected override void OnInitialized()
     {
-        events = EventCatalog.GetEvents();
         RegistrationService.OnChange += HandleSharedStateChanged;
         AttendanceService.OnChange += HandleSharedStateChanged;
     }
 
     protected override void OnParametersSet()
     {
+        events = EventCatalog.GetEvents();
+
         if (EventId is > 0 && loadedQueryEventId != EventId)
         {
             loadedQueryEventId = EventId;

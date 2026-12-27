@@ -63,16 +63,8 @@ public class AttendanceService
         NotifyStateChanged();
     }
 
-    public IReadOnlyList<AttendanceRecord> GetRecordsForEvent(int eventId) =>
-        records
-            .Where(record => record.EventId == eventId)
-            .ToList();
-
     public int GetAttendanceCount(int eventId) =>
         records.Count(record => record.EventId == eventId);
-
-    public int GetNotYetAttendedCount(int eventId) =>
-        registrationService.GetRegistrationCount(eventId) - GetAttendanceCount(eventId);
 
     public bool IsAttended(int registrationId) =>
         records.Any(record => record.RegistrationId == registrationId);

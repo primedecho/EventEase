@@ -14,7 +14,11 @@ public static class EventCatalog
 
     public static int? SyntheticCount { get; private set; }
 
+    public static event Action? Changed;
+
     public static List<Event> GetEvents() => Events;
+
+    public static void NotifyChanged() => Changed?.Invoke();
 
     public static Event? GetEventById(int id) =>
         EventsById.TryGetValue(id, out var eventItem) ? eventItem : null;
@@ -69,6 +73,7 @@ public static class EventCatalog
     {
         Events = events;
         EventsById = CreateLookup(events);
+        Changed?.Invoke();
     }
 
     private static Dictionary<int, Event> CreateLookup(List<Event> events) =>

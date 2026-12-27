@@ -128,6 +128,7 @@ The project is built in separate stages. Each stage is committed and pushed on i
 6. **State management** — Added shared session state, browser session storage, and session clearing.
 7. **Attendance tracker** — Added local attendance tracking, status display, and participation counts.
 8. **Interface polish** — Refined layout, navigation, event cards, forms, statistics, and responsive states.
+9. **Final testing** — Reviewed the completed application, fixed issues found in testing, removed unused files, and verified Release build and publish.
 
 ## Documentation
 
@@ -137,3 +138,4 @@ The project is built in separate stages. Each stage is committed and pushed on i
 - [Registration](docs/04-Registration.md) — EditForm, validation, model binding, and the registration process
 - [State Management](docs/05-State-Management.md) — Service registration, dependency injection, lifetimes, shared state, and session storage
 - [Attendance Tracker](docs/06-Attendance-Tracker.md) — Attendance model, state changes, duplicate prevention, and test steps
+- [Final Testing](docs/07-Final-Testing.md) — Final QA results, fixes, publish checks, limitations, and unverified scenarios

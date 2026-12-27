@@ -107,6 +107,9 @@
     public EventCallback<Event> EventChanged { get; set; }
 
     private int loadedEventId;
+    private string loadedEventName = string.Empty;
+    private DateTime loadedEventDate;
+    private string loadedEventLocation = string.Empty;
     private int registrationCount;
     private int attendanceCount;
     private string editName = string.Empty;
@@ -135,17 +138,35 @@
         registrationCount = RegistrationService.GetRegistrationCount(Event.Id);
         attendanceCount = AttendanceService.GetAttendanceCount(Event.Id);
 
-        if (loadedEventId != Event.Id)
+        // Reload the editor when this card is reused for a different event ID
+        // or when the same ID now points at different catalog data.
+        if (loadedEventId != Event.Id
+            || loadedEventName != Event.Name
+            || loadedEventDate != Event.Date
+            || loadedEventLocation != Event.Location)
         {
-            loadedEventId = Event.Id;
-            editName = Event.Name;
-            editDate = Event.Date;
-            editLocation = Event.Location;
-            nameError = null;
-            dateError = null;
-            locationError = null;
-            dirty = true;
+            LoadEditorFromEvent();
         }
+    }
+
+    private void LoadEditorFromEvent()
+    {
+        SyncLoadedEvent();
+        editName = Event.Name;
+        editDate = Event.Date;
+        editLocation = Event.Location;
+        nameError = null;
+        dateError = null;
+        locationError = null;
+        dirty = true;
+    }
+
+    private void SyncLoadedEvent()
+    {
+        loadedEventId = Event.Id;
+        loadedEventName = Event.Name;
+        loadedEventDate = Event.Date;
+        loadedEventLocation = Event.Location;
     }
 
     protected override bool ShouldRender()
@@ -199,6 +220,7 @@
         }
 
         Event.Name = trimmedName;
+        SyncLoadedEvent();
         await NotifyParentAsync();
     }
 
@@ -219,6 +241,7 @@
         }
 
         Event.Date = newDate;
+        SyncLoadedEvent();
         await NotifyParentAsync();
     }
 
@@ -239,11 +262,13 @@
         }
 
         Event.Location = trimmedLocation;
+        SyncLoadedEvent();
         await NotifyParentAsync();
     }
 
     private async Task NotifyParentAsync()
     {
+        EventCatalog.NotifyChanged();
         await EventChanged.InvokeAsync(Event);
     }
 }
